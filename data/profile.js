@@ -33,7 +33,7 @@ const projectsShared = {
     name: "NeverBux",
     link: "https://neverbux.com",
     linkText: "neverbux.com",
-    stack: ["Laravel", "Blade", "Alpine.js", "MySQL", "Duitku (QRIS)", "Roblox Public API"],
+    stack: ["Laravel", "Blade", "Alpine.js", "MySQL", "Midtrans (QRIS)", "Roblox Public API"],
   },
   planet: {
     slug: "planet-cellular",
@@ -72,7 +72,7 @@ export const content = {
     home: { work: "Selected work", skills: "What I work with" },
     band: { title: "Hiring a web developer or an intern? Let's talk.", text: "Email or WhatsApp works best. Based in Depok, open to on-site, hybrid, or remote work." },
     cvModal: { title: "CV preview", close: "Close", open: "Open in a new tab", fallback: "Your browser can't show the PDF here." },
-    projectsPage: { title: "Projects", lead: "Two systems I designed and built myself, one for a client and one for my thesis. Open each one for the full story." },
+    projectsPage: { title: "Projects", lead: "Two systems: one for a client and one for my thesis. Open each one for the full story." },
     caseLabels: { role: "Role", period: "Period", status: "Status", website: "Website", overview: "Overview", features: "What it does", myPart: "My part", stack: "Built with", builtWith: "Built with" },
     projects: [
       {
@@ -86,8 +86,8 @@ export const content = {
         features: [
           "Roblox account lookup with avatar, display name, and user ID, confirmed before checkout",
           "Server-side pricing with a 0.9% platform fee and time-limited referral and promo codes",
-          "QRIS payment through the Duitku payment gateway, with a countdown before the code expires",
-          "Payment callbacks with signature verification and idempotent processing, so a payment is never counted twice",
+          "QRIS payment through the Midtrans payment gateway, with a countdown before the code expires",
+          "Payment notifications (webhooks) with signature verification and idempotent processing, so a payment is never counted twice",
           "Order tracking with an order number plus email or WhatsApp",
           "Role-based admin panel for Owner and Admin: products, order claiming, status history, admin accounts, and a revenue dashboard",
           "Terms, privacy, and refund pages",
@@ -142,7 +142,7 @@ export const content = {
     },
     skills: [
       { group: "Build", items: ["PHP", "Laravel", "Blade", "Alpine.js", "JavaScript", "HTML5", "CSS"] },
-      { group: "Data & integrations", items: ["MySQL", "SQL", "Database design (ERD)", "REST APIs", "Duitku QRIS", "Webhooks & callbacks"] },
+      { group: "Data & integrations", items: ["MySQL", "SQL", "Database design (ERD)", "REST APIs", "Midtrans QRIS", "Webhooks"] },
       { group: "Plan & test", items: ["Requirements (PRD)", "SDLC Waterfall", "UML", "Blackbox testing", "UAT"] },
       { group: "Tools", items: ["Git", "GitHub", "VS Code", "XAMPP", "Microsoft Office"] },
     ],
@@ -199,7 +199,7 @@ export const content = {
     home: { work: "Proyek pilihan", skills: "Yang saya kuasai" },
     band: { title: "Sedang mencari web developer atau peserta magang? Mari ngobrol.", text: "Paling cepat lewat email atau WhatsApp. Berdomisili di Depok, terbuka untuk on-site, hybrid, atau remote." },
     cvModal: { title: "Pratinjau CV", close: "Tutup", open: "Buka di tab baru", fallback: "Browser Anda tidak bisa menampilkan PDF di sini." },
-    projectsPage: { title: "Proyek", lead: "Dua sistem yang saya rancang dan bangun sendiri, satu untuk klien dan satu untuk skripsi. Buka masing-masing untuk cerita lengkapnya." },
+    projectsPage: { title: "Proyek", lead: "Dua sistem: satu untuk klien dan satu untuk skripsi. Buka masing-masing untuk cerita lengkapnya." },
     caseLabels: { role: "Peran", period: "Periode", status: "Status", website: "Situs", overview: "Gambaran umum", features: "Fitur utama", myPart: "Bagian saya", stack: "Teknologi", builtWith: "Teknologi" },
     projects: [
       {
@@ -213,8 +213,8 @@ export const content = {
         features: [
           "Pencarian akun Roblox (avatar, display name, User ID) dan konfirmasi sebelum checkout",
           "Harga dan biaya platform 0,9% dihitung di server, plus kode referral dan promo dengan masa berlaku",
-          "Pembayaran QRIS melalui payment gateway Duitku, dengan hitung mundur sebelum kode kedaluwarsa",
-          "Callback pembayaran dengan verifikasi signature dan proses idempoten, sehingga satu pembayaran tidak tercatat dua kali",
+          "Pembayaran QRIS melalui payment gateway Midtrans, dengan hitung mundur sebelum kode kedaluwarsa",
+          "Notifikasi pembayaran (webhook) dengan verifikasi signature dan proses idempoten, sehingga satu pembayaran tidak tercatat dua kali",
           "Lacak pesanan dengan nomor order ditambah email atau WhatsApp",
           "Panel admin berbasis peran (Owner dan Admin): produk, klaim order, riwayat status, akun admin, dan dashboard pendapatan",
           "Halaman syarat & ketentuan, privasi, dan refund",
@@ -269,7 +269,7 @@ export const content = {
     },
     skills: [
       { group: "Pengembangan", items: ["PHP", "Laravel", "Blade", "Alpine.js", "JavaScript", "HTML5", "CSS"] },
-      { group: "Data & integrasi", items: ["MySQL", "SQL", "Desain database (ERD)", "REST API", "Duitku QRIS", "Webhook & callback"] },
+      { group: "Data & integrasi", items: ["MySQL", "SQL", "Desain database (ERD)", "REST API", "Midtrans QRIS", "Webhook"] },
       { group: "Analisis & pengujian", items: ["Kebutuhan (PRD)", "SDLC Waterfall", "UML", "Blackbox testing", "UAT"] },
       { group: "Tools", items: ["Git", "GitHub", "VS Code", "XAMPP", "Microsoft Office"] },
     ],
