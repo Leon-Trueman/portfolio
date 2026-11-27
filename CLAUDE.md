@@ -44,7 +44,15 @@
 - Phase 1: update `next` to the latest 15.x patch, run `npm audit`, report results. Never run `npm audit fix --force`.
 
 ## Content facts (do not change without Leon's permission)
-- **NeverBux** (https://neverbux.com): Robux top-up website for a client, freelance since Sep 2026. Stack: Laravel, Blade, Alpine.js, MySQL, Midtrans (QRIS), Roblox Public API. Features: Roblox account lookup; server-side pricing + 0.9% platform fee + time-limited promo codes; QRIS payment via Midtrans; payment notification (webhook) with signature_key verification + idempotent processing; order tracking; role-based admin panel (Owner/Admin) with revenue dashboard. Midtrans account approved; switching to production mode. **Do NOT write that this project was built solo** (not confirmed).
+- **NeverBux** (https://neverbux.com): Robux top-up website for a client, freelance since Sep 2026. Stack: Laravel, Blade, Alpine.js, MySQL, Midtrans Snap (QRIS), Roblox Public API. Payment gateway: Midtrans Payment Gateway (QRIS via Snap API) — Production Approved & Live. Features: Roblox account lookup; server-side pricing + 0.9% platform fee + time-limited promo codes; QRIS payment via Midtrans Snap; payment notification (webhook) with signature_key verification + idempotent processing; order tracking; role-based admin panel (Owner/Admin) with revenue dashboard. **Do NOT write that this project was built solo** (not confirmed).
+- **NeverBux payment flow** (source for the Phase 5 case study modal and its SVG sequence diagram):
+  1. Checkout → NeverBux server creates the transaction via Snap API → receives `snap_token`.
+  2. Browser opens the Snap popup (`snap.pay(token)`) → customer pays with QRIS.
+  3. Midtrans sends an HTTP Notification (webhook) to the server's notification URL.
+  4. Server verifies `signature_key` = SHA512(`order_id` + `status_code` + `gross_amount` + ServerKey); on mismatch the request is rejected.
+  5. Server reads `transaction_status` (`settlement` / `pending` / `expire` / `cancel` / `deny`) and updates the order idempotently (a duplicate notification never processes an order twice).
+  - Diagram actors: Customer, Browser (Snap popup), NeverBux Server (Laravel), Midtrans, Database.
+- **Architecture Server Rack (Phase 3B)**: module "Midtrans Snap (QRIS)", source: project `neverbux`. (Full rack spec not yet written in this file.)
 - Official thesis title: "Penerapan Rule-Based Expert System pada Sistem Informasi Penjualan dan Stok Barang Berbasis Web di Planet Cellular" (Universitas Gunadarma, 2026, grade A).
 - Rule engine class name in all docs and diagrams: `AIStockMonitoringService`.
 - Thesis flow: event `TransactionCreated` → listener `RunAIAnalysis` (`ShouldQueue`) → `AIStockMonitoringService::analyzeProductStock()` per product → results in `products.ai_status`, `products.ai_message`, and table `ai_logs` (`event_type = STOCK_ANALYSIS`). Rules are evaluated in priority order and stop at the first match.
