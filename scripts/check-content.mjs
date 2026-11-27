@@ -57,6 +57,7 @@ compareCopy(copy.en, copy.id, "");
 
 // 3. Projects: unique slots (1–5) and slugs, valid kind/status, status labels exist in copy.
 const KINDS = ["live-case", "live", "doc"];
+const CATEGORIES = ["backend", "frontend", "data", "integration", "method", "tooling"];
 const STATUSES = ["live", "thesis", "planned"];
 const seenSlots = new Set();
 const seenSlugs = new Set();
@@ -86,6 +87,8 @@ for (const m of modules) {
   }
   for (const t of m.trainings) if (!trainingIds.has(t)) fail(`modules[${m.id}].trainings: unknown training "${t}"`);
   if (m.projects.length === 0 && m.trainings.length === 0) fail(`modules[${m.id}]: needs at least one source`);
+  if (!CATEGORIES.includes(m.category)) fail(`modules[${m.id}]: unknown category "${m.category}"`);
+  for (const lang of ["en", "id"]) if (isEmpty(copy[lang].stack?.categories?.[m.category])) fail(`copy.${lang}.stack.categories.${m.category} missing`);
 }
 for (const p of projects)
   for (const id of p.modules) {

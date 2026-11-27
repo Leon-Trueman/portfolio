@@ -16,8 +16,8 @@ export const site = {
     en: "Depok, West Java, Indonesia",
     id: "Depok, Jawa Barat, Indonesia",
   },
-  // "Ready to start" month shown in the telemetry panel.
-  availableFrom: "2026-11",
+  // "Ready to start" in the telemetry panel: ISO month, or null = immediately.
+  availableFrom: null,
   availability: {
     code: "available",
     label: { en: "Available for work", id: "Terbuka untuk bekerja" },

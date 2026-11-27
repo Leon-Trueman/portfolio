@@ -12,7 +12,7 @@ export const projects = [
     period: { start: "2026-09", end: null },
     liveUrl: "https://neverbux.com",
     previewUrl: "https://neverbux.com",
-    modules: ["laravel", "php", "blade", "alpinejs", "mysql", "midtrans-snap", "roblox-api"],
+    modules: ["laravel", "php", "blade", "alpinejs", "mysql", "midtrans-snap", "roblox-api", "git-github", "rest-webhooks", "prd"],
     title: { en: "NeverBux", id: "NeverBux" },
     summary: {
       en: "Robux top-up website built for a client, from requirements to hosting.",
@@ -175,7 +175,7 @@ export const projects = [
     period: { start: "2026", end: "2026" },
     liveUrl: null,
     previewUrl: null,
-    modules: ["laravel", "php", "blade", "mysql", "uml-rbes"],
+    modules: ["laravel", "php", "blade", "mysql", "uml-rbes", "sdlc-waterfall", "blackbox-uat"],
     title: { en: "Planet Cellular sales & stock system", id: "Sistem penjualan & stok Planet Cellular" },
     summary: {
       en: "Thesis project: a Laravel system that replaced manual sales and stock records at a phone store. After every sale, a queued rule-based expert system checks each product and saves a stock status with a recommendation for the owner.",

@@ -14,6 +14,10 @@
   - `components/nav/`: `TopBar` (skip link, name, availability dot, menu button), `Drawer` (slide-over, focus trap), `StatusPanel` (calls `/api/status`), `useActiveChapter` (IntersectionObserver).
   - `components/ui/`: `styles.js` (shared class strings: `btn`, `chip`, `monoLabel`, `field`), `CvModal`, `CopyButton`, `StatusDot`.
   - `LangProvider` (`useLang()` → `{ lang, t: copy[lang], setLang }`), `LangSelect`, `Footer`, `Icons`.
+  - `components/stack/`: `ServerRack` (default `laravel` + `mysql`; intersection of published projects; related training; reset; `aria-pressed`, `aria-live`), `GitHubTelemetry` (stats, 2D grid / 3D isometric SVG toggle, fallback card when data is `null`).
+  - Top bar has an `EN | ID` toggle (`aria-pressed`, labels `copy.*.nav.langCodes`); the drawer keeps `LangSelect`.
+- **`GITHUB_TOKEN` (env):** fine-grained, read-only, in `.env.local` (git-ignored via `.env*.local` / `.env`) and in Vercel env vars. Read ONLY in `lib/github.js` (server), called from `app/page.jsx` with `next: { revalidate: 21600 }` (page is ISR, 6 h). Never `NEXT_PUBLIC_`, never logged, never passed to the client — only the computed summary (`total`, `longestStreak`, `currentStreak`, `mostActiveWeekday`, `weekdayTotals`, `maxDay`, `weeks`) is. Missing token / API error → `null` → fallback card. Leak check: `grep` `.next/static` for `GITHUB_TOKEN` and `github_pat_` must be empty.
+- `site.availableFrom`: ISO month or `null` (= "Immediately" / "Segera").
 - `app/api/status/route.js`: server-side check of `site.statusTargets` (5 s timeout, `revalidate = 300`). Response `{ targets: [{ id, state, httpStatus, latencyMs, checkedAt }] }`; state `online` (2xx/3xx < 3000 ms) / `degraded` (slow or 4xx/5xx) / `unknown` (error/timeout). Never throws.
 - Dev-only test page: `/_dev/grid` lives in `app/%5Fdev/grid/` (folders starting with `_` are private in Next.js; `%5F` = `_`). Returns 404 in production.
 - `package.json` has `"type": "module"` (so Node scripts can import `data/`). `overrides.postcss` pins Next's bundled postcss to the patched version.
@@ -24,7 +28,7 @@
   - `copy/en.js` + `copy/id.js`: all UI labels; keys must be identical.
   - `projects.js`: Work slots 1–5 (`kind`, `published`, `status` code, ISO `period`, `liveUrl`, `previewUrl`, `modules`, NeverBux `caseStudy.paymentFlow`).
   - `thesis.js`: thesis docs (architecture flow, facts, 7 rules, data model, diagram list).
-  - `modules.js`: rack modules with honest `projects` / `trainings` sources (kept in sync with `projects[].modules`).
+  - `modules.js`: 15 rack modules (categories incl. `tooling`) with honest `projects` / `trainings` sources (kept in sync with `projects[].modules`).
   - `trainings.js`, `education.js`.
 - Shape rules: translated field = `{ en, id }` read with `tr(field, lang)`; no functions in data (templates like `"{n} courses"` + `format()`); dates are ISO, shown with `formatMonth()` / `formatPeriod()`; status is a fixed code (`live` / `thesis` / `planned`) with labels in `copy.*.work.status`. Helpers in `lib/i18n.js`.
 - Validation: `npm run check:content` (`scripts/check-content.mjs`) runs automatically as `prebuild` and fails the build on: empty `en`/`id`, en/id copy key mismatch, duplicate slot/slug, unknown or one-sided module ↔ project/training references, "Duitku" anywhere in `data/`, thesis rules ≠ 7 or not ordered 1–7, functions in data, non-ISO dates.
@@ -120,7 +124,7 @@ Adapt only the interaction patterns to the Dark Swiss Grid / Financial Telemetry
 - [x] 1 — Foundation (Tailwind v4 + tokens, `next/font`, remove theme toggle/script)
 - [x] 2 — Content model (must include, EN/ID: rack module data with `projects`/`trainings` sources, GitHub username, availability status, drawer labels, preloader log lines)
 - [x] 3 — Page skeleton + Slide-Over Drawer + `app/api/status/route.js` + redirects (legacy pages removed)
-- [ ] 3B — Architecture Server Rack + GitHub Telemetry (Chapter 03)
+- [x] 3B — Architecture Server Rack + GitHub Telemetry (Chapter 03) + top bar EN | ID toggle
 - [ ] 4 — Live Preview
 - [ ] 5 — NeverBux case study
 - [ ] 7 — Creative Coding (#03 Swiss Grid Poster Engine → #02 Ledger Stream → #04 Signal Lab, separate repos)

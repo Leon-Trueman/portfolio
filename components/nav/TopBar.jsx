@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useRef, useState } from "react";
-import { site } from "@/data";
+import { site, languages } from "@/data";
 import { tr } from "@/lib/i18n";
 import { useLang } from "../LangProvider";
 import Container from "../layout/Container";
@@ -11,7 +11,7 @@ import { MenuIcon } from "../Icons";
 const DRAWER_ID = "site-drawer";
 
 export default function TopBar() {
-  const { t, lang } = useLang();
+  const { t, lang, setLang } = useLang();
   const [open, setOpen] = useState(false);
   const triggerRef = useRef(null);
   const close = useCallback(() => setOpen(false), []);
@@ -33,6 +33,23 @@ export default function TopBar() {
               <span className="sr-only">{tr(site.availability.label, lang)}</span>
             </span>
           </a>
+          <div role="group" aria-label={t.nav.language} className="inline-flex h-10 items-center rounded-md border border-line-strong p-0.5">
+            {languages.map((l) => (
+              <button
+                key={l.code}
+                type="button"
+                lang={l.code}
+                title={l.label}
+                aria-pressed={lang === l.code}
+                onClick={() => setLang(l.code)}
+                className={`h-full cursor-pointer rounded-sm px-2.5 font-mono text-xs transition-colors duration-150 ${
+                  lang === l.code ? "bg-accent text-bg" : "text-muted hover:text-text"
+                }`}
+              >
+                {t.nav.langCodes[l.code]}
+              </button>
+            ))}
+          </div>
           <button
             ref={triggerRef}
             type="button"

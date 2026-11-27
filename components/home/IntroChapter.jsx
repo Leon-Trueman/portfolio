@@ -31,7 +31,7 @@ function TelemetryPanel() {
     { label: tm.training, value: format(tm.courses, { n: trainings.length }) },
     { label: tm.location, value: tr(site.location, lang) },
     { label: tm.workMode, value: t.workMode },
-    { label: tm.readyToStart, value: formatMonth(site.availableFrom, lang) },
+    { label: tm.readyToStart, value: site.availableFrom ? formatMonth(site.availableFrom, lang) : tm.immediately },
   ];
 
   return (
