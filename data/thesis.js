@@ -1,4 +1,4 @@
-// Thesis documentation (Work slot #05, page /work/planet-cellular).
+// Thesis data (Work slot #05 card uses part of it; there is no separate thesis page).
 // Rules, facts, and flow follow the IMPLEMENTATION (AIStockMonitoringService in thesis appendix L-10/L-11),
 // not Table 3.1 of the manuscript. The differences are listed in `designNotes`.
 
@@ -236,7 +236,7 @@ export const thesis = {
     },
   ],
 
-  // UML diagrams drawn as SVG in Phase 6.
+  // UML diagram list (reference only; not rendered since the thesis page was dropped).
   diagrams: [
     {
       id: "use-case",

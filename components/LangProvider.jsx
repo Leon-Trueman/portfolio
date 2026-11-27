@@ -1,8 +1,8 @@
 "use client";
 import { createContext, useContext, useEffect, useState } from "react";
-import { content, defaultLang, languages } from "@/data/legacy";
+import { copy, defaultLang, languages } from "@/data";
 
-const LangContext = createContext({ lang: defaultLang, t: content[defaultLang], setLang: () => {} });
+const LangContext = createContext({ lang: defaultLang, t: copy[defaultLang], setLang: () => {} });
 
 export function LangProvider({ children }) {
   const [lang, setLangState] = useState(defaultLang);
@@ -21,7 +21,8 @@ export function LangProvider({ children }) {
     try { localStorage.setItem("lang", code); } catch {}
   }
 
-  return <LangContext.Provider value={{ lang, t: content[lang], setLang }}>{children}</LangContext.Provider>;
+  return <LangContext.Provider value={{ lang, t: copy[lang], setLang }}>{children}</LangContext.Provider>;
 }
 
+/** { lang, t, setLang }: `t` is the UI copy for the current language (data/copy/*.js). */
 export const useLang = () => useContext(LangContext);

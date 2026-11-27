@@ -1,9 +1,9 @@
 import { Space_Grotesk, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-import Nav from "@/components/Nav";
+import TopBar from "@/components/nav/TopBar";
 import Footer from "@/components/Footer";
 import GridOverlay from "@/components/layout/GridOverlay";
-import { profile, content } from "@/data/legacy";
+import { site, copy } from "@/data";
 import { LangProvider } from "@/components/LangProvider";
 
 const spaceGrotesk = Space_Grotesk({
@@ -21,11 +21,11 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata = {
-  title: { default: `${profile.name} | ${content.en.role}`, template: `%s | ${profile.shortName}` },
-  description: `${content.en.headline} ${content.en.intro}`,
+  title: { default: `${site.name} | ${copy.en.role}`, template: `%s | ${site.shortName}` },
+  description: `${copy.en.headline} ${copy.en.intro}`,
   openGraph: {
-    title: `${profile.name} | ${content.en.role}`,
-    description: content.en.headline,
+    title: `${site.name} | ${copy.en.role}`,
+    description: copy.en.headline,
     type: "website",
     locale: "en_US",
   },
@@ -43,8 +43,10 @@ export default function RootLayout({ children }) {
     <html lang="en" className={`${spaceGrotesk.variable} ${jetbrainsMono.variable}`}>
       <body>
         <LangProvider>
-          <Nav />
-          <main>{children}</main>
+          <TopBar />
+          <main id="main" tabIndex={-1} className="focus:outline-none">
+            {children}
+          </main>
           <Footer />
         </LangProvider>
         <GridOverlay />

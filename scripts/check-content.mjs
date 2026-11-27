@@ -100,6 +100,7 @@ const checkDate = (v, path) => v != null && !ISO.test(v) && fail(`${path}: "${v}
 for (const p of projects) if (p.period) { checkDate(p.period.start, `projects[${p.slug}].period.start`); checkDate(p.period.end, `projects[${p.slug}].period.end`); }
 for (const t of trainings) { if (!t.date) fail(`trainings[${t.id}]: missing date`); checkDate(t.date, `trainings[${t.id}].date`); }
 checkDate(education.graduated, "education.graduated");
+checkDate(site.availableFrom, "site.availableFrom");
 
 // 6. Thesis: exactly 7 rules, priorities 1..7 in order, codes in resolveStatus() order (implementation).
 const RULE_ORDER = ["OUT_OF_STOCK", "NEW_PRODUCT", "DEAD_STOCK", "SLOW_MOVING", "FAST_SELLING", "LOW_STOCK", "NORMAL"];

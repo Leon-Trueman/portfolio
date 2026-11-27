@@ -78,7 +78,7 @@ export default function DevGrid() {
             <p className={`${cls} break-words`}>{t.role}</p>
           </div>
         ))}
-        <p className="font-mono text-2xl text-accent">{t.receipt.lines.map((l) => l.value).join(" · ")}</p>
+        <p className="font-mono text-2xl text-accent">{Object.values(t.drawer.items).join(" · ")}</p>
       </Container>
 
       <div className="space-y-24">

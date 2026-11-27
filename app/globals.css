@@ -1,9 +1,4 @@
-/* Layer order: legacy sits after Tailwind's base (so old page styles still apply)
-   but before utilities (so Tailwind classes always win over legacy rules). */
-@layer theme, base, legacy, components, utilities;
-
 @import "tailwindcss";
-@import "./legacy.css" layer(legacy);
 
 /* ============================================================
    DESIGN TOKENS — Dark Swiss Grid / Financial Telemetry.
@@ -84,6 +79,11 @@
     font-family: var(--font-display);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
   ::selection {
     background: var(--color-accent-soft);

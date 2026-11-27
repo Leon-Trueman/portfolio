@@ -7,8 +7,14 @@
 - Deploy: Vercel, auto-deploy from GitHub. Branch `revamp` gets a preview URL automatically.
 - Commands: `npm run dev`, `npm run build`, `npm run start`.
 - Path alias: `@/*` → repo root (`jsconfig.json`).
-- CSS: `app/globals.css` holds the `@theme` tokens and base layer. `app/legacy.css` (old page styles, mapped to tokens) is imported into a `legacy` layer that sits between `base` and `utilities`, so Tailwind classes always win. Delete legacy rules as pages are rebuilt in Phase 3. No `tailwind.config.js`.
-- Layout primitives: `components/layout/` (`Container`, `Grid`, `GridOverlay` (dev only, press G), `Chapter`). Chapter titles come from `t.chapters`.
+- CSS: `app/globals.css` only — `@theme` tokens, `px-safe` utility, base layer (smooth scroll only without reduced motion). No legacy CSS, no `tailwind.config.js`.
+- Components:
+  - `components/layout/`: `Container`, `Grid`, `GridOverlay` (dev only, press G), `Chapter` (`titleAs="p"` for the intro, focusable for drawer navigation). Chapter titles come from `t.chapters`.
+  - `components/home/`: `IntroChapter` (hero + telemetry panel), `WorkChapter` (slots), `StackChapter`, `ContactChapter`.
+  - `components/nav/`: `TopBar` (skip link, name, availability dot, menu button), `Drawer` (slide-over, focus trap), `StatusPanel` (calls `/api/status`), `useActiveChapter` (IntersectionObserver).
+  - `components/ui/`: `styles.js` (shared class strings: `btn`, `chip`, `monoLabel`, `field`), `CvModal`, `CopyButton`, `StatusDot`.
+  - `LangProvider` (`useLang()` → `{ lang, t: copy[lang], setLang }`), `LangSelect`, `Footer`, `Icons`.
+- `app/api/status/route.js`: server-side check of `site.statusTargets` (5 s timeout, `revalidate = 300`). Response `{ targets: [{ id, state, httpStatus, latencyMs, checkedAt }] }`; state `online` (2xx/3xx < 3000 ms) / `degraded` (slow or 4xx/5xx) / `unknown` (error/timeout). Never throws.
 - Dev-only test page: `/_dev/grid` lives in `app/%5Fdev/grid/` (folders starting with `_` are private in Next.js; `%5F` = `_`). Returns 404 in production.
 - `package.json` has `"type": "module"` (so Node scripts can import `data/`). `overrides.postcss` pins Next's bundled postcss to the patched version.
 
@@ -22,7 +28,6 @@
   - `trainings.js`, `education.js`.
 - Shape rules: translated field = `{ en, id }` read with `tr(field, lang)`; no functions in data (templates like `"{n} courses"` + `format()`); dates are ISO, shown with `formatMonth()` / `formatPeriod()`; status is a fixed code (`live` / `thesis` / `planned`) with labels in `copy.*.work.status`. Helpers in `lib/i18n.js`.
 - Validation: `npm run check:content` (`scripts/check-content.mjs`) runs automatically as `prebuild` and fails the build on: empty `en`/`id`, en/id copy key mismatch, duplicate slot/slug, unknown or one-sided module ↔ project/training references, "Duitku" anywhere in `data/`, thesis rules ≠ 7 or not ordered 1–7, functions in data, non-ISO dates.
-- `data/legacy.js` (LEGACY ADAPTER) rebuilds the old `content[lang]` shape for `components/views/*`; old components import from `@/data/legacy`. Delete it in Phase 3.
 
 ## Locked design decisions
 - **Dark only.** Background `#0B0D10`, accent `#10B981`. No light mode, no theme toggle.
@@ -37,21 +42,21 @@
 
 ## Page structure (4 chapters)
 - 01 Intro & Telemetry
-- 02 Work — Slot #01 NeverBux (live preview + case study modal), Slots #02–#04 Creative Coding (live preview), Slot #05 thesis documentation (no live preview)
+- 02 Work — Slot #01 NeverBux (live preview + case study modal), Slots #02–#04 Creative Coding (live preview; hidden in production while `published: false`), Slot #05 thesis = ONE simple card (official title, "Thesis · Grade A · 2026", 2–3 sentence summary, the 7 stock statuses as chips in implementation order, stack chips). No formulas, no diagrams, no link to another page.
 - 03 Stack & Training
 - 04 Contact
 
 ## Routing (implemented in Phase 3)
-- `/` = single page with Chapters 01–04, anchors `#intro`, `#work`, `#stack`, `#contact`.
+- `/` = single page with Chapters 01–04, anchors `#intro`, `#work`, `#stack`, `#contact`. Slots have their slug as id (`#neverbux`, `#planet-cellular`).
 - NeverBux case study = modal on `/`, deep-linkable via `/#neverbux`.
-- Thesis documentation = page `/work/planet-cellular`.
+- **No `/work/planet-cellular` page.** The thesis is only the slot #05 card. `data/thesis.js` stays complete (the card uses part of it).
 - Legacy routes redirect via `next.config.mjs` (307 until Phase 9, then permanent):
   - `/about` → `/#stack`
   - `/contact` → `/#contact`
   - `/projects` → `/#work`
   - `/projects/neverbux` → `/#neverbux`
-  - `/projects/planet-cellular` → `/work/planet-cellular`
-- Verify the hash survives the redirect in the browser; if not, redirect to `/` and scroll via client code.
+  - `/projects/planet-cellular` → `/#work`
+- Verified in Phase 3: the hash survives the 307 in the browser and lands on the target (scroll-margin offsets the sticky top bar), so no client-side `?to=` fallback is needed.
 
 ## Planned upkeep
 - Phase 1: update `next` to the latest 15.x patch, run `npm audit`, report results. Never run `npm audit fix --force`.
@@ -114,11 +119,10 @@ Adapt only the interaction patterns to the Dark Swiss Grid / Financial Telemetry
 - [x] 0 — Preparation (tag `v1-legacy`, branch `revamp`, CLAUDE.md)
 - [x] 1 — Foundation (Tailwind v4 + tokens, `next/font`, remove theme toggle/script)
 - [x] 2 — Content model (must include, EN/ID: rack module data with `projects`/`trainings` sources, GitHub username, availability status, drawer labels, preloader log lines)
-- [ ] 3 — Page skeleton + Slide-Over Drawer + `app/api/status/route.js`
+- [x] 3 — Page skeleton + Slide-Over Drawer + `app/api/status/route.js` + redirects (legacy pages removed)
 - [ ] 3B — Architecture Server Rack + GitHub Telemetry (Chapter 03)
 - [ ] 4 — Live Preview
 - [ ] 5 — NeverBux case study
-- [ ] 6 — Thesis documentation
 - [ ] 7 — Creative Coding (#03 Swiss Grid Poster Engine → #02 Ledger Stream → #04 Signal Lab, separate repos)
 - [ ] 8 — Motion (incl. System Boot Preloader)
 - [ ] 9 — QA & release
