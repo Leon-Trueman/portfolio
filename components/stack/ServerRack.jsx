@@ -17,6 +17,8 @@ export default function ServerRack() {
   const r = t.rack;
   const [equipped, setEquipped] = useState(DEFAULT_EQUIPPED);
 
+  // Reset returns to the default modules (not an empty rack).
+  const isDefault = equipped.length === DEFAULT_EQUIPPED.length && DEFAULT_EQUIPPED.every((id) => equipped.includes(id));
   const toggle = (id) => setEquipped((list) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]));
 
   const matches = equipped.length
@@ -79,7 +81,7 @@ export default function ServerRack() {
             <h3 id="rack-title" className={monoLabel}>
               {r.rackLabel} <span className="text-text">{format(r.installedCount, { n: equipped.length })}</span>
             </h3>
-            <button type="button" className={btn.small} onClick={() => setEquipped([])} disabled={!equipped.length}>
+            <button type="button" className={btn.small} onClick={() => setEquipped(DEFAULT_EQUIPPED)} disabled={isDefault}>
               {r.reset}
             </button>
           </div>

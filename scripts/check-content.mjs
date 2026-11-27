@@ -10,6 +10,13 @@ const { site, copy, projects, thesis, modules, trainings, education } = data;
 
 const errors = [];
 const fail = (msg) => errors.push(msg);
+const isHttpsUrl = (u) => {
+  try {
+    return new URL(u).protocol === "https:";
+  } catch {
+    return false;
+  }
+};
 const isEmpty = (v) => v == null || (typeof v === "string" && v.trim() === "") || (Array.isArray(v) && v.length === 0);
 
 // A translated field is an object whose only keys are "en"/"id" (and has "en"). Objects with an `id` identifier are not.
@@ -70,7 +77,9 @@ for (const p of projects) {
   if (!KINDS.includes(p.kind)) fail(`projects[${p.slug}]: unknown kind "${p.kind}"`);
   if (!STATUSES.includes(p.status)) fail(`projects[${p.slug}]: unknown status "${p.status}"`);
   for (const lang of ["en", "id"]) if (isEmpty(copy[lang].work?.status?.[p.status])) fail(`copy.${lang}.work.status.${p.status} missing`);
-  if (p.published && p.kind !== "doc" && !p.previewUrl) fail(`projects[${p.slug}]: published live slot needs previewUrl`);
+  if (p.kind !== "doc" && !p.livePreview) fail(`projects[${p.slug}]: live slot needs a livePreview object`);
+  if (p.kind === "doc" && p.livePreview?.enabled) fail(`projects[${p.slug}]: doc slot cannot have an enabled live preview`);
+  if (p.livePreview?.enabled && !isHttpsUrl(p.livePreview.url)) fail(`projects[${p.slug}].livePreview.url must be https when enabled`);
 }
 
 // 4. Modules: unique ids, references to projects/trainings exist, and both sides agree.

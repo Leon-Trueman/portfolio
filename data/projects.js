@@ -11,7 +11,8 @@ export const projects = [
     status: "live",
     period: { start: "2026-09", end: null },
     liveUrl: "https://neverbux.com",
-    previewUrl: "https://neverbux.com",
+    // Click-to-load iframe (Phase 4). Client permission to embed: not confirmed yet (see CLAUDE.md).
+    livePreview: { enabled: true, url: "https://neverbux.com" },
     modules: ["laravel", "php", "blade", "alpinejs", "mysql", "midtrans-snap", "roblox-api", "git-github", "rest-webhooks", "prd"],
     title: { en: "NeverBux", id: "NeverBux" },
     summary: {
@@ -126,7 +127,7 @@ export const projects = [
     status: "planned",
     period: null,
     liveUrl: null,
-    previewUrl: null,
+    livePreview: { enabled: false, url: null },
     modules: [],
     title: { en: "Ledger Stream", id: "Ledger Stream" },
     summary: {
@@ -142,7 +143,7 @@ export const projects = [
     status: "planned",
     period: null,
     liveUrl: null,
-    previewUrl: null,
+    livePreview: { enabled: false, url: null },
     modules: [],
     title: { en: "Swiss Grid Poster Engine", id: "Swiss Grid Poster Engine" },
     summary: {
@@ -158,7 +159,7 @@ export const projects = [
     status: "planned",
     period: null,
     liveUrl: null,
-    previewUrl: null,
+    livePreview: { enabled: false, url: null },
     modules: [],
     title: { en: "Signal Lab", id: "Signal Lab" },
     summary: {
@@ -174,7 +175,6 @@ export const projects = [
     status: "thesis",
     period: { start: "2026", end: "2026" },
     liveUrl: null,
-    previewUrl: null,
     modules: ["laravel", "php", "blade", "mysql", "uml-rbes", "sdlc-waterfall", "blackbox-uat"],
     title: { en: "Planet Cellular sales & stock system", id: "Sistem penjualan & stok Planet Cellular" },
     summary: {

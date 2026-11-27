@@ -3,6 +3,7 @@
 export const site = {
   name: "Leon Trueman Tambunan",
   shortName: "Leon Tambunan",
+  url: "https://leon-trueman.vercel.app",
   email: "tambunanleon76@gmail.com",
   phone: "+62 823-7046-1292",
   whatsapp: "6282370461292",

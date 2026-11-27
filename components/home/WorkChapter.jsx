@@ -4,7 +4,7 @@ import { tr, format, formatPeriod } from "@/lib/i18n";
 import { useLang } from "../LangProvider";
 import Chapter from "../layout/Chapter";
 import StatusDot from "../ui/StatusDot";
-import { ExternalIcon } from "../Icons";
+import LivePreview from "./LivePreview";
 import { btn, chip, monoLabel } from "../ui/styles";
 
 // Unpublished slots are visible in development only.
@@ -38,7 +38,6 @@ function Chips({ items, label }) {
 
 function LiveCase({ p }) {
   const { t, lang } = useLang();
-  const host = new URL(p.liveUrl).host;
   const moduleLabels = p.modules.map((id) => modules.find((m) => m.id === id).label);
   return (
     <>
@@ -47,15 +46,10 @@ function LiveCase({ p }) {
       <div className="mt-5">
         <Chips items={moduleLabels} label={t.work.modulesLabel} />
       </div>
-      {/* Phase 4: click-to-load sandboxed iframe replaces this placeholder. */}
-      <div className="mt-6 flex aspect-video w-full items-center justify-center rounded-lg border border-dashed border-line-strong bg-surface">
-        <span className={monoLabel}>{t.work.previewPlaceholder}</span>
+      <div className="mt-6">
+        <LivePreview project={p} />
       </div>
       <div className="mt-5 flex flex-wrap items-center gap-3">
-        <a className={btn.primary} href={p.liveUrl} target="_blank" rel="noopener noreferrer">
-          <ExternalIcon />
-          {format(t.work.visitSite, { host })}
-        </a>
         <button type="button" className={btn.secondary} disabled aria-describedby={`${p.slug}-case-note`}>
           {t.work.caseStudy}
         </button>

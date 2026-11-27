@@ -14,7 +14,10 @@
   - `components/nav/`: `TopBar` (skip link, name, availability dot, menu button), `Drawer` (slide-over, focus trap), `StatusPanel` (calls `/api/status`), `useActiveChapter` (IntersectionObserver).
   - `components/ui/`: `styles.js` (shared class strings: `btn`, `chip`, `monoLabel`, `field`), `CvModal`, `CopyButton`, `StatusDot`.
   - `LangProvider` (`useLang()` → `{ lang, t: copy[lang], setLang }`), `LangSelect`, `Footer`, `Icons`.
-  - `components/stack/`: `ServerRack` (default `laravel` + `mysql`; intersection of published projects; related training; reset; `aria-pressed`, `aria-live`), `GitHubTelemetry` (stats, 2D grid / 3D isometric SVG toggle, fallback card when data is `null`).
+  - `components/stack/`: `ServerRack` (default `laravel` + `mysql`; intersection of published projects; related training; `aria-pressed`, `aria-live`), `GitHubTelemetry` (stats, 2D grid / 3D isometric SVG toggle, fallback card when data is `null`).
+    - Decided (Phase 4): **Reset returns the rack to the default `laravel` + `mysql`** (never empty; disabled while already default). **GitHubTelemetry opens in 2D by default**; the 3D button stays.
+  - `components/home/LivePreview.jsx` (Phase 4): click-to-load iframe in slot `#neverbux`. Phases idle → checking (`/api/frame-check`) → loading → ready | error (10 s timeout) | blocked (frame-check `false`). `sandbox="allow-scripts allow-same-origin"` only (no forms/popups/top-navigation, so no checkout or payment from inside the portfolio), `loading="lazy"`, `referrerPolicy="no-referrer"`. Desktop/Mobile toggle (`aria-pressed`; desktop 16:10 full width, mobile 390×700 centered; below 640px always mobile and the toggle is hidden). "Open in new tab" always visible. `livePreview.enabled: false` → small card with "Open site" only (no iframe, no frame-check).
+- `app/api/frame-check/route.js`: `GET ?slug=<slug>` → `{ embeddable: true | false | null, reason }`. Whitelist: only `livePreview.url` of an enabled project (unknown slug or free URL → 404). 5 s timeout, upstream fetch cached 1 h (`s-maxage=3600`). `false` when X-Frame-Options is DENY/SAMEORIGIN/ALLOW-FROM or CSP `frame-ancestors` allows neither `*` nor the portfolio origin (`site.url`); `null` on error/timeout. Parsing lives in `lib/frame-policy.js` (pure).
   - Top bar has an `EN | ID` toggle (`aria-pressed`, labels `copy.*.nav.langCodes`); the drawer keeps `LangSelect`.
 - **`GITHUB_TOKEN` (env):** fine-grained, read-only, in `.env.local` (git-ignored via `.env*.local` / `.env`) and in Vercel env vars. Read ONLY in `lib/github.js` (server), called from `app/page.jsx` with `next: { revalidate: 21600 }` (page is ISR, 6 h). Never `NEXT_PUBLIC_`, never logged, never passed to the client — only the computed summary (`total`, `longestStreak`, `currentStreak`, `mostActiveWeekday`, `weekdayTotals`, `maxDay`, `weeks`) is. Missing token / API error → `null` → fallback card. Leak check: `grep` `.next/static` for `GITHUB_TOKEN` and `github_pat_` must be empty.
 - `site.availableFrom`: ISO month or `null` (= "Immediately" / "Segera").
@@ -26,7 +29,7 @@
 - Import from `@/data` (`data/index.js`): `site`, `copy` (`copy.en` / `copy.id`), `projects`, `thesis`, `modules`, `trainings`, `education`, `languages`, `defaultLang`.
   - `site.js`: untranslated facts (contact, links, `githubUsername`, `cvFile`, `cvPreview`, `availability`, `statusTargets`).
   - `copy/en.js` + `copy/id.js`: all UI labels; keys must be identical.
-  - `projects.js`: Work slots 1–5 (`kind`, `published`, `status` code, ISO `period`, `liveUrl`, `previewUrl`, `modules`, NeverBux `caseStudy.paymentFlow`).
+  - `projects.js`: Work slots 1–5 (`kind`, `published`, `status` code, ISO `period`, `liveUrl`, `livePreview: { enabled, url }` (url must be https when enabled; doc slots have none), `modules`, NeverBux `caseStudy.paymentFlow`).
   - `thesis.js`: thesis docs (architecture flow, facts, 7 rules, data model, diagram list).
   - `modules.js`: 15 rack modules (categories incl. `tooling`) with honest `projects` / `trainings` sources (kept in sync with `projects[].modules`).
   - `trainings.js`, `education.js`.
@@ -64,6 +67,9 @@
 
 ## Planned upkeep
 - Phase 1: update `next` to the latest 15.x patch, run `npm audit`, report results. Never run `npm audit fix --force`.
+
+## Pending (needs Leon)
+- [ ] Izin klien untuk embed NeverBux: belum dikonfirmasi Leon. Kalau tidak diizinkan, set `livePreview.enabled: false` di `data/projects.js`.
 
 ## Content facts (do not change without Leon's permission)
 - **NeverBux** (https://neverbux.com): Robux top-up website for a client, freelance since Sep 2026. Stack: Laravel, Blade, Alpine.js, MySQL, Midtrans Snap (QRIS), Roblox Public API. Payment gateway: Midtrans Payment Gateway (QRIS via Snap API) — Production Approved & Live. Features: Roblox account lookup; server-side pricing + 0.9% platform fee + time-limited promo codes; QRIS payment via Midtrans Snap; payment notification (webhook) with signature_key verification + idempotent processing; order tracking; role-based admin panel (Owner/Admin) with revenue dashboard. **Do NOT write that this project was built solo** (not confirmed).
@@ -125,7 +131,7 @@ Adapt only the interaction patterns to the Dark Swiss Grid / Financial Telemetry
 - [x] 2 — Content model (must include, EN/ID: rack module data with `projects`/`trainings` sources, GitHub username, availability status, drawer labels, preloader log lines)
 - [x] 3 — Page skeleton + Slide-Over Drawer + `app/api/status/route.js` + redirects (legacy pages removed)
 - [x] 3B — Architecture Server Rack + GitHub Telemetry (Chapter 03) + top bar EN | ID toggle
-- [ ] 4 — Live Preview
+- [x] 4 — Live Preview (NeverBux click-to-load iframe, frame-check route)
 - [ ] 5 — NeverBux case study
 - [ ] 7 — Creative Coding (#03 Swiss Grid Poster Engine → #02 Ledger Stream → #04 Signal Lab, separate repos)
 - [ ] 8 — Motion (incl. System Boot Preloader)
