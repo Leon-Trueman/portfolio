@@ -47,7 +47,13 @@ const projectsShared = {
 export const content = {
   // =================== ENGLISH ===================
   en: {
-    nav: { home: "Home", projects: "Projects", about: "About", contact: "Contact", language: "Language", openMenu: "Open menu", closeMenu: "Close menu", dark: "Switch to dark mode", light: "Switch to light mode" },
+    nav: { home: "Home", projects: "Projects", about: "About", contact: "Contact", language: "Language", openMenu: "Open menu", closeMenu: "Close menu" },
+    chapters: [
+      { id: "intro", number: "01", title: "Intro & Telemetry" },
+      { id: "work", number: "02", title: "Work" },
+      { id: "stack", number: "03", title: "Stack & Training" },
+      { id: "contact", number: "04", title: "Contact" },
+    ],
     role: "Web Developer",
     location: "Depok, West Java",
     availability: "Open to Web Developer roles and internships",
@@ -174,7 +180,13 @@ export const content = {
 
   // =================== BAHASA INDONESIA ===================
   id: {
-    nav: { home: "Beranda", projects: "Proyek", about: "Tentang", contact: "Kontak", language: "Bahasa", openMenu: "Buka menu", closeMenu: "Tutup menu", dark: "Ganti ke mode gelap", light: "Ganti ke mode terang" },
+    nav: { home: "Beranda", projects: "Proyek", about: "Tentang", contact: "Kontak", language: "Bahasa", openMenu: "Buka menu", closeMenu: "Tutup menu" },
+    chapters: [
+      { id: "intro", number: "01", title: "Intro & Telemetri" },
+      { id: "work", number: "02", title: "Karya" },
+      { id: "stack", number: "03", title: "Stack & Pelatihan" },
+      { id: "contact", number: "04", title: "Kontak" },
+    ],
     role: "Web Developer",
     location: "Depok, Jawa Barat",
     availability: "Terbuka untuk posisi Web Developer dan magang",

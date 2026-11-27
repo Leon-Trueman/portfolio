@@ -7,6 +7,9 @@
 - Deploy: Vercel, auto-deploy from GitHub. Branch `revamp` gets a preview URL automatically.
 - Commands: `npm run dev`, `npm run build`, `npm run start`.
 - Path alias: `@/*` → repo root (`jsconfig.json`).
+- CSS: `app/globals.css` holds the `@theme` tokens and base layer. `app/legacy.css` (old page styles, mapped to tokens) is imported into a `legacy` layer that sits between `base` and `utilities`, so Tailwind classes always win. Delete legacy rules as pages are rebuilt in Phase 3. No `tailwind.config.js`.
+- Layout primitives: `components/layout/` (`Container`, `Grid`, `GridOverlay` (dev only, press G), `Chapter`). Chapter titles come from `t.chapters`.
+- Dev-only test page: `/_dev/grid` lives in `app/%5Fdev/grid/` (folders starting with `_` are private in Next.js; `%5F` = `_`). Returns 404 in production.
 
 ## Locked design decisions
 - **Dark only.** Background `#0B0D10`, accent `#10B981`. No light mode, no theme toggle.
@@ -55,7 +58,7 @@
 
 ## Phase status
 - [x] 0 — Preparation (tag `v1-legacy`, branch `revamp`, CLAUDE.md)
-- [ ] 1 — Foundation (Tailwind v4 + tokens, `next/font`, remove theme toggle/script)
+- [x] 1 — Foundation (Tailwind v4 + tokens, `next/font`, remove theme toggle/script)
 - [ ] 2 — Content model
 - [ ] 3 — Page skeleton
 - [ ] 4 — Live Preview
