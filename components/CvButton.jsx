@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { profile } from "@/data/profile";
+import { profile } from "@/data/legacy";
 import { useLang } from "./LangProvider";
 import { FileIcon, DownloadIcon, CloseIcon } from "./Icons";
 

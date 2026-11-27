@@ -10,13 +10,26 @@
 - CSS: `app/globals.css` holds the `@theme` tokens and base layer. `app/legacy.css` (old page styles, mapped to tokens) is imported into a `legacy` layer that sits between `base` and `utilities`, so Tailwind classes always win. Delete legacy rules as pages are rebuilt in Phase 3. No `tailwind.config.js`.
 - Layout primitives: `components/layout/` (`Container`, `Grid`, `GridOverlay` (dev only, press G), `Chapter`). Chapter titles come from `t.chapters`.
 - Dev-only test page: `/_dev/grid` lives in `app/%5Fdev/grid/` (folders starting with `_` are private in Next.js; `%5F` = `_`). Returns 404 in production.
+- `package.json` has `"type": "module"` (so Node scripts can import `data/`). `overrides.postcss` pins Next's bundled postcss to the patched version.
+
+## Content model (Phase 2)
+- Import from `@/data` (`data/index.js`): `site`, `copy` (`copy.en` / `copy.id`), `projects`, `thesis`, `modules`, `trainings`, `education`, `languages`, `defaultLang`.
+  - `site.js`: untranslated facts (contact, links, `githubUsername`, `cvFile`, `cvPreview`, `availability`, `statusTargets`).
+  - `copy/en.js` + `copy/id.js`: all UI labels; keys must be identical.
+  - `projects.js`: Work slots 1–5 (`kind`, `published`, `status` code, ISO `period`, `liveUrl`, `previewUrl`, `modules`, NeverBux `caseStudy.paymentFlow`).
+  - `thesis.js`: thesis docs (architecture flow, facts, 7 rules, data model, diagram list).
+  - `modules.js`: rack modules with honest `projects` / `trainings` sources (kept in sync with `projects[].modules`).
+  - `trainings.js`, `education.js`.
+- Shape rules: translated field = `{ en, id }` read with `tr(field, lang)`; no functions in data (templates like `"{n} courses"` + `format()`); dates are ISO, shown with `formatMonth()` / `formatPeriod()`; status is a fixed code (`live` / `thesis` / `planned`) with labels in `copy.*.work.status`. Helpers in `lib/i18n.js`.
+- Validation: `npm run check:content` (`scripts/check-content.mjs`) runs automatically as `prebuild` and fails the build on: empty `en`/`id`, en/id copy key mismatch, duplicate slot/slug, unknown or one-sided module ↔ project/training references, "Duitku" anywhere in `data/`, thesis rules ≠ 7 or not ordered 1–7, functions in data, non-ISO dates.
+- `data/legacy.js` (LEGACY ADAPTER) rebuilds the old `content[lang]` shape for `components/views/*`; old components import from `@/data/legacy`. Delete it in Phase 3.
 
 ## Locked design decisions
 - **Dark only.** Background `#0B0D10`, accent `#10B981`. No light mode, no theme toggle.
 - Style: Dark Swiss Grid / Financial Telemetry. 12-column grid, assertive typography, data shown like telemetry panels.
 - Fonts: Space Grotesk (display & body) + JetBrains Mono (data, numbers, telemetry labels), loaded via `next/font/google`.
 - All colors, spacing, and fonts MUST go through Tailwind design tokens (`@theme`). No hardcoded hex in components.
-- Only one main animation moment; always respect `prefers-reduced-motion`.
+- Motion: the **System Boot Preloader is the only "main animation moment"**. Transitions triggered by a user action (2D/3D toggle, drawer open/close, modal, equipping a rack module) count as UI feedback motion and are allowed, but must stay short (**≤ 250ms**). Everything respects `prefers-reduced-motion`.
 
 ## Language
 - EN/ID are both REQUIRED. All user-visible text comes from `data/` via `useLang()`. No hardcoded copy in components.
@@ -97,7 +110,7 @@ Adapt only the interaction patterns to the Dark Swiss Grid / Financial Telemetry
 ## Phase status
 - [x] 0 — Preparation (tag `v1-legacy`, branch `revamp`, CLAUDE.md)
 - [x] 1 — Foundation (Tailwind v4 + tokens, `next/font`, remove theme toggle/script)
-- [ ] 2 — Content model (must include, EN/ID: rack module data with `projects`/`trainings` sources, GitHub username, availability status, drawer labels, preloader log lines)
+- [x] 2 — Content model (must include, EN/ID: rack module data with `projects`/`trainings` sources, GitHub username, availability status, drawer labels, preloader log lines)
 - [ ] 3 — Page skeleton + Slide-Over Drawer + `app/api/status/route.js`
 - [ ] 3B — Architecture Server Rack + GitHub Telemetry (Chapter 03)
 - [ ] 4 — Live Preview

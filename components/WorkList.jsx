@@ -10,7 +10,7 @@ export default function WorkList() {
       {t.projects.map((p) => (
         <li className="work-row" key={p.slug}>
           <div className="work-meta">
-            <span className={`status${p.status === "Live" ? "" : " thesis"}`}><span className="dot" />{p.status}</span>
+            <span className={`status${p.statusCode === "live" ? "" : " thesis"}`}><span className="dot" />{p.status}</span>
             <span>{p.period}</span>
           </div>
           <div className="work-main">

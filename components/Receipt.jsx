@@ -1,5 +1,5 @@
 "use client";
-import { profile } from "@/data/profile";
+import { profile } from "@/data/legacy";
 import { useLang } from "./LangProvider";
 
 export default function Receipt() {

@@ -1,6 +1,6 @@
 "use client";
 import { createContext, useContext, useEffect, useState } from "react";
-import { content, defaultLang, languages } from "@/data/profile";
+import { content, defaultLang, languages } from "@/data/legacy";
 
 const LangContext = createContext({ lang: defaultLang, t: content[defaultLang], setLang: () => {} });
 

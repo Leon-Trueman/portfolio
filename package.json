@@ -2,10 +2,13 @@
   "name": "leon-portfolio",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "next dev",
+    "prebuild": "npm run check:content",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "check:content": "node scripts/check-content.mjs"
   },
   "dependencies": {
     "next": "15.5.29",
@@ -16,5 +19,8 @@
     "@tailwindcss/postcss": "^4.3.5",
     "postcss": "^8.5.34",
     "tailwindcss": "^4.3.5"
+  },
+  "overrides": {
+    "postcss": "^8.5.34"
   }
 }

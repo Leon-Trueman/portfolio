@@ -1,0 +1,124 @@
+// Content validation for data/. Runs via `npm run check:content` and automatically before `npm run build`.
+// Exits with code 1 (failing the build) when any rule below is broken.
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join, relative } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const root = fileURLToPath(new URL("..", import.meta.url));
+const data = await import(pathToFileURL(join(root, "data/index.js")).href);
+const { site, copy, projects, thesis, modules, trainings, education } = data;
+
+const errors = [];
+const fail = (msg) => errors.push(msg);
+const isEmpty = (v) => v == null || (typeof v === "string" && v.trim() === "") || (Array.isArray(v) && v.length === 0);
+
+// A translated field is an object whose only keys are "en"/"id" (and has "en"). Objects with an `id` identifier are not.
+const isTranslated = (v) => !!v && typeof v === "object" && !Array.isArray(v) && "en" in v && Object.keys(v).every((k) => k === "en" || k === "id");
+
+// 1. Translated fields `{ en, id }` must have both languages filled (arrays: same length, no empty items).
+function checkBilingual(node, path) {
+  if (typeof node === "function") return fail(`${path}: functions are not allowed in data (must be serializable)`);
+  if (!node || typeof node !== "object") return;
+  if (isTranslated(node)) {
+    for (const lang of ["en", "id"]) {
+      const v = node[lang];
+      if (isEmpty(v)) fail(`${path}.${lang} is empty`);
+      else if (Array.isArray(v) && v.some(isEmpty)) fail(`${path}.${lang} has an empty item`);
+    }
+    if (Array.isArray(node.en) && Array.isArray(node.id) && node.en.length !== node.id.length)
+      fail(`${path}: en has ${node.en.length} items, id has ${node.id.length}`);
+    return;
+  }
+  for (const [k, v] of Object.entries(node)) checkBilingual(v, `${path}${Array.isArray(node) ? `[${k}]` : `.${k}`}`);
+}
+for (const [name, value] of Object.entries({ site, projects, thesis, modules, trainings, education })) checkBilingual(value, name);
+
+// 2. copy/en.js and copy/id.js must have identical keys (and array lengths); no empty strings.
+function compareCopy(a, b, path) {
+  if (typeof a === "function" || typeof b === "function") return fail(`copy${path}: functions are not allowed`);
+  if (Array.isArray(a) || Array.isArray(b)) {
+    if (!Array.isArray(a) || !Array.isArray(b)) return fail(`copy${path}: array in one language only`);
+    if (a.length !== b.length) fail(`copy${path}: en has ${a.length} items, id has ${b.length}`);
+    a.forEach((v, i) => i < b.length && compareCopy(v, b[i], `${path}[${i}]`));
+    return;
+  }
+  if (a && typeof a === "object" && b && typeof b === "object") {
+    for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
+      if (!(k in a)) fail(`copy${path}.${k} missing in en`);
+      else if (!(k in b)) fail(`copy${path}.${k} missing in id`);
+      else compareCopy(a[k], b[k], `${path}.${k}`);
+    }
+    return;
+  }
+  if (typeof a !== typeof b) return fail(`copy${path}: type differs (en ${typeof a}, id ${typeof b})`);
+  if (typeof a === "string" && (a.trim() === "" || b.trim() === "")) fail(`copy${path}: empty string`);
+}
+compareCopy(copy.en, copy.id, "");
+
+// 3. Projects: unique slots (1–5) and slugs, valid kind/status, status labels exist in copy.
+const KINDS = ["live-case", "live", "doc"];
+const STATUSES = ["live", "thesis", "planned"];
+const seenSlots = new Set();
+const seenSlugs = new Set();
+for (const p of projects) {
+  if (!Number.isInteger(p.slot) || p.slot < 1 || p.slot > 5) fail(`projects[${p.slug}]: slot ${p.slot} must be 1–5`);
+  if (seenSlots.has(p.slot)) fail(`projects: duplicate slot ${p.slot}`);
+  if (seenSlugs.has(p.slug)) fail(`projects: duplicate slug "${p.slug}"`);
+  seenSlots.add(p.slot);
+  seenSlugs.add(p.slug);
+  if (!KINDS.includes(p.kind)) fail(`projects[${p.slug}]: unknown kind "${p.kind}"`);
+  if (!STATUSES.includes(p.status)) fail(`projects[${p.slug}]: unknown status "${p.status}"`);
+  for (const lang of ["en", "id"]) if (isEmpty(copy[lang].work?.status?.[p.status])) fail(`copy.${lang}.work.status.${p.status} missing`);
+  if (p.published && p.kind !== "doc" && !p.previewUrl) fail(`projects[${p.slug}]: published live slot needs previewUrl`);
+}
+
+// 4. Modules: unique ids, references to projects/trainings exist, and both sides agree.
+const moduleIds = new Set();
+const trainingIds = new Set(trainings.map((t) => t.id));
+if (trainingIds.size !== trainings.length) fail("trainings: duplicate id");
+for (const m of modules) {
+  if (moduleIds.has(m.id)) fail(`modules: duplicate id "${m.id}"`);
+  moduleIds.add(m.id);
+  for (const slug of m.projects) {
+    if (!seenSlugs.has(slug)) fail(`modules[${m.id}].projects: unknown project "${slug}"`);
+    else if (!projects.find((p) => p.slug === slug).modules.includes(m.id))
+      fail(`modules[${m.id}] lists project "${slug}", but projects[${slug}].modules does not include "${m.id}"`);
+  }
+  for (const t of m.trainings) if (!trainingIds.has(t)) fail(`modules[${m.id}].trainings: unknown training "${t}"`);
+  if (m.projects.length === 0 && m.trainings.length === 0) fail(`modules[${m.id}]: needs at least one source`);
+}
+for (const p of projects)
+  for (const id of p.modules) {
+    if (!moduleIds.has(id)) fail(`projects[${p.slug}].modules: unknown module "${id}"`);
+    else if (!modules.find((m) => m.id === id).projects.includes(p.slug))
+      fail(`projects[${p.slug}] uses module "${id}", but modules[${id}].projects does not list it`);
+  }
+
+// 5. Dates are ISO (YYYY, YYYY-MM or YYYY-MM-DD).
+const ISO = /^\d{4}(-\d{2}(-\d{2})?)?$/;
+const checkDate = (v, path) => v != null && !ISO.test(v) && fail(`${path}: "${v}" is not an ISO date`);
+for (const p of projects) if (p.period) { checkDate(p.period.start, `projects[${p.slug}].period.start`); checkDate(p.period.end, `projects[${p.slug}].period.end`); }
+for (const t of trainings) { if (!t.date) fail(`trainings[${t.id}]: missing date`); checkDate(t.date, `trainings[${t.id}].date`); }
+checkDate(education.graduated, "education.graduated");
+
+// 6. Thesis: exactly 7 rules, priorities 1..7 in order, unique codes.
+if (thesis.rules.length !== 7) fail(`thesis.rules: expected 7 rules, found ${thesis.rules.length}`);
+thesis.rules.forEach((r, i) => r.priority !== i + 1 && fail(`thesis.rules[${i}]: priority ${r.priority}, expected ${i + 1}`));
+if (new Set(thesis.rules.map((r) => r.code)).size !== thesis.rules.length) fail("thesis.rules: duplicate code");
+
+// 7. The word "Duitku" must not appear anywhere in data/.
+function filesIn(dir) {
+  return readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? filesIn(join(dir, f)) : [join(dir, f)]));
+}
+for (const file of filesIn(join(root, "data")))
+  if (/duitku/i.test(readFileSync(file, "utf8"))) fail(`${relative(root, file)}: contains "Duitku"`);
+
+if (errors.length) {
+  console.error(`\n✗ check:content failed (${errors.length} problem${errors.length > 1 ? "s" : ""}):`);
+  for (const e of errors) console.error(`  - ${e}`);
+  console.error("");
+  process.exit(1);
+}
+console.log(
+  `✓ check:content passed: ${projects.length} projects, ${modules.length} modules, ${trainings.length} trainings, ${thesis.rules.length} rules, copy keys identical (en/id).`,
+);

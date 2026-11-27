@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { profile } from "@/data/profile";
+import { profile } from "@/data/legacy";
 import { useLang } from "./LangProvider";
 
 export default function ContactBand() {

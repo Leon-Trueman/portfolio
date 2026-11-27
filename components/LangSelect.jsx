@@ -1,5 +1,5 @@
 "use client";
-import { languages } from "@/data/profile";
+import { languages } from "@/data/legacy";
 import { useLang } from "./LangProvider";
 import { TranslateIcon } from "./Icons";
 

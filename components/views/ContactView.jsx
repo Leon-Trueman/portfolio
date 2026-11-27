@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { profile } from "@/data/profile";
+import { profile } from "@/data/legacy";
 import { useLang } from "../LangProvider";
 import CvButton from "../CvButton";
 import { MailIcon, PhoneIcon, PinIcon, GithubIcon, LinkedinIcon, WhatsappIcon } from "../Icons";

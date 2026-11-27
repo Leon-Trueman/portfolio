@@ -6,7 +6,7 @@ import LangSelect from "./LangSelect";
 import Container from "./layout/Container";
 import { useLang } from "./LangProvider";
 import { MenuIcon, CloseIcon } from "./Icons";
-import { profile } from "@/data/profile";
+import { profile } from "@/data/legacy";
 
 export default function Nav() {
   const { t } = useLang();

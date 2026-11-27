@@ -1,5 +1,5 @@
 "use client";
-import { education, trainings } from "@/data/profile";
+import { education, trainings } from "@/data/legacy";
 import { useLang } from "../LangProvider";
 import CvButton from "../CvButton";
 import { SkillGrid } from "./HomeView";

@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { content } from "@/data/profile";
+import { content } from "@/data/legacy";
 import ProjectView from "@/components/views/ProjectView";
 
 const list = content.en.projects;

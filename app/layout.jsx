@@ -3,7 +3,7 @@ import "./globals.css";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import GridOverlay from "@/components/layout/GridOverlay";
-import { profile, content } from "@/data/profile";
+import { profile, content } from "@/data/legacy";
 import { LangProvider } from "@/components/LangProvider";
 
 const spaceGrotesk = Space_Grotesk({
