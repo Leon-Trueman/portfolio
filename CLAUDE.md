@@ -52,11 +52,41 @@
   4. Server verifies `signature_key` = SHA512(`order_id` + `status_code` + `gross_amount` + ServerKey); on mismatch the request is rejected.
   5. Server reads `transaction_status` (`settlement` / `pending` / `expire` / `cancel` / `deny`) and updates the order idempotently (a duplicate notification never processes an order twice).
   - Diagram actors: Customer, Browser (Snap popup), NeverBux Server (Laravel), Midtrans, Database.
-- **Architecture Server Rack (Phase 3B)**: module "Midtrans Snap (QRIS)", source: project `neverbux`. (Full rack spec not yet written in this file.)
 - Official thesis title: "Penerapan Rule-Based Expert System pada Sistem Informasi Penjualan dan Stok Barang Berbasis Web di Planet Cellular" (Universitas Gunadarma, 2026, grade A).
 - Rule engine class name in all docs and diagrams: `AIStockMonitoringService`.
 - Thesis flow: event `TransactionCreated` → listener `RunAIAnalysis` (`ShouldQueue`) → `AIStockMonitoringService::analyzeProductStock()` per product → results in `products.ai_status`, `products.ai_message`, and table `ai_logs` (`event_type = STOCK_ANALYSIS`). Rules are evaluated in priority order and stop at the first match.
 - 7 rules (priority order): Out of Stock (stock = 0) → New Product (age < 30 days, never sold) → Dead Stock (never sold, age > 60 days) → Slow Moving (no sales > 30 days) → Low Stock (stock ≤ 10 or predicted to run out < 7 days) → Fast Selling (≥ 20 units in 30 days) → Normal.
+
+## UX & interaction spec
+Adapt only the interaction patterns to the Dark Swiss Grid / Financial Telemetry theme. Do not copy the reference visuals (no white theme, no LEGO/toy style). All visible text comes from `data/` in EN and ID.
+
+### 1. System Boot Preloader (Phase 8)
+- Short telemetry boot sequence: mono log lines appearing one after another (e.g. `init kernel... ok`, `mount /work... ok`), total < 1.2 s, then reveals the Hero.
+- Page content is ALWAYS rendered in the DOM behind the overlay (must not block LCP/SEO). The preloader is only an overlay.
+- Shown once per session (`sessionStorage`); skippable by click, any key, or Esc.
+- `prefers-reduced-motion: reduce` → preloader is not shown at all.
+- Log lines come from data (EN/ID).
+
+### 2. Slide-Over Navigation Drawer (Phase 3)
+- Drawer slides in from the right; numbered items `01 // INTRO`, `02 // WORK`, `03 // STACK`, `04 // CONTACT` (labels from data EN/ID), linking to the chapter anchors.
+- Contains: download button for `CV_Leon_Trueman_Tambunan.pdf`, language selector, and a status panel:
+  - Availability status from data (e.g. "Available for work" / "Terbuka untuk bekerja").
+  - neverbux.com status: checked on the server by a Next.js route handler (`app/api/status/route.js`), cached 5–10 min, shown as `ONLINE` / `DEGRADED` / `UNKNOWN`. Never fetch from the browser (CORS). If the check fails, show `UNKNOWN`, never an error.
+- Accessibility: focus trap, Esc closes, focus returns to the trigger button, `aria-expanded`, `aria-controls`, body scroll locked while open.
+
+### 3. Interactive "Architecture Server Rack" — Chapter 03 (Phase 3B)
+- Replaces the static skills list. Skill modules can be clicked to be installed (equipped) into the rack, shown as telemetry-style rack slots.
+- Modules: `Laravel`, `MySQL`, `Midtrans Snap (QRIS)`, `Roblox API`, `Alpine.js`, `UML / Rule-Based System`, `Go-Lang`, `C# ASP.NET` (more can be added from data).
+- Every module has an honest source in data: a `projects` list (slugs of projects that really use it) and/or `trainings` (LEPKOM courses). `Midtrans Snap (QRIS)` → project `neverbux`. `Go-Lang` and `C# ASP.NET` currently come ONLY from training; never link them to a project.
+- When modules are equipped, the result panel shows projects that use ALL equipped modules (intersection), plus related training under a distinct label. If no project matches, show a clear empty message, never a fake project.
+- Keyboard operable (buttons with `aria-pressed`), has a reset button; state is not persisted.
+
+### 4. GitHub Telemetry with 2D / 3D Isometric toggle (Phase 3B, Chapter 03 below the rack)
+- Contribution data for `Leon-Trueman` from the GitHub GraphQL API (`contributionsCollection.contributionCalendar`), fetched on the server at build time with revalidate ≈ 6 h. Token in Vercel env var `GITHUB_TOKEN` (fine-grained, read-only). The token NEVER reaches the client.
+- Toggle 2D Grid ↔ 3D Isometric Elevation (SVG or CSS 3D; no Three.js). Bar height = contributions per day. Colors from tokens (`--color-line` → `--color-accent`).
+- Summary stats: total contributions over 12 months, longest streak, most active day.
+- Fallback: if the API fails or the token is missing, show a link to the GitHub profile, never an error.
+- `prefers-reduced-motion` → 2D/3D switch without animation.
 
 ## Working rules
 - Work phase by phase. When a phase is done: run `npm run build`, commit as `phase-N: <summary>`, then STOP and report. Do not start the next phase without Leon's instruction.
@@ -67,11 +97,12 @@
 ## Phase status
 - [x] 0 — Preparation (tag `v1-legacy`, branch `revamp`, CLAUDE.md)
 - [x] 1 — Foundation (Tailwind v4 + tokens, `next/font`, remove theme toggle/script)
-- [ ] 2 — Content model
-- [ ] 3 — Page skeleton
+- [ ] 2 — Content model (must include, EN/ID: rack module data with `projects`/`trainings` sources, GitHub username, availability status, drawer labels, preloader log lines)
+- [ ] 3 — Page skeleton + Slide-Over Drawer + `app/api/status/route.js`
+- [ ] 3B — Architecture Server Rack + GitHub Telemetry (Chapter 03)
 - [ ] 4 — Live Preview
 - [ ] 5 — NeverBux case study
 - [ ] 6 — Thesis documentation
 - [ ] 7 — Creative Coding (#03 Swiss Grid Poster Engine → #02 Ledger Stream → #04 Signal Lab, separate repos)
-- [ ] 8 — Motion
+- [ ] 8 — Motion (incl. System Boot Preloader)
 - [ ] 9 — QA & release
