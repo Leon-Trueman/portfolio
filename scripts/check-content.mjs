@@ -101,7 +101,10 @@ for (const p of projects) if (p.period) { checkDate(p.period.start, `projects[${
 for (const t of trainings) { if (!t.date) fail(`trainings[${t.id}]: missing date`); checkDate(t.date, `trainings[${t.id}].date`); }
 checkDate(education.graduated, "education.graduated");
 
-// 6. Thesis: exactly 7 rules, priorities 1..7 in order, unique codes.
+// 6. Thesis: exactly 7 rules, priorities 1..7 in order, codes in resolveStatus() order (implementation).
+const RULE_ORDER = ["OUT_OF_STOCK", "NEW_PRODUCT", "DEAD_STOCK", "SLOW_MOVING", "FAST_SELLING", "LOW_STOCK", "NORMAL"];
+const codes = thesis.rules.map((r) => r.code);
+if (codes.join() !== RULE_ORDER.join()) fail(`thesis.rules: code order is ${codes.join(" → ")}, expected ${RULE_ORDER.join(" → ")}`);
 if (thesis.rules.length !== 7) fail(`thesis.rules: expected 7 rules, found ${thesis.rules.length}`);
 thesis.rules.forEach((r, i) => r.priority !== i + 1 && fail(`thesis.rules[${i}]: priority ${r.priority}, expected ${i + 1}`));
 if (new Set(thesis.rules.map((r) => r.code)).size !== thesis.rules.length) fail("thesis.rules: duplicate code");

@@ -176,7 +176,7 @@ export const projects = [
     liveUrl: null,
     previewUrl: null,
     route: "/work/planet-cellular",
-    modules: ["laravel", "php", "mysql", "uml-rbes"],
+    modules: ["laravel", "php", "blade", "mysql", "uml-rbes"],
     title: { en: "Planet Cellular sales & stock system", id: "Sistem penjualan & stok Planet Cellular" },
     summary: {
       en: "Thesis project: a Laravel system that replaced manual sales and stock records at a phone store.",

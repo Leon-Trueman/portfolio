@@ -24,7 +24,7 @@ export const modules = [
     id: "blade",
     label: "Blade",
     category: "frontend",
-    projects: ["neverbux"],
+    projects: ["neverbux", "planet-cellular"],
     trainings: [],
   },
   {

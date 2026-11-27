@@ -7,55 +7,79 @@ export const trainings = [
     name: "Creating Business Intelligence",
     issuer,
     date: "2026-06",
-    topics: { en: "Business intelligence and reporting", id: "Business intelligence dan pelaporan" },
+    topics: {
+      en: "Defining data objects, building a BI, analysis reports",
+      id: "Penentuan objek data, pembuatan BI, laporan analisis",
+    },
   },
   {
     id: "html5-website",
     name: "Building Website using HTML5",
     issuer,
     date: "2026-05",
-    topics: { en: "Building websites with HTML5", id: "Membangun website dengan HTML5" },
+    topics: {
+      en: "Basic structure (headings, paragraphs, tables, lists), semantic and multimedia elements, HTML5 Canvas, building a simple website",
+      id: "Struktur dasar (heading, paragraf, tabel, list), elemen semantik dan multimedia, HTML5 Canvas, membangun website sederhana",
+    },
   },
   {
     id: "csharp-intermediate",
     name: "C# for Intermediate",
     issuer,
     date: "2025-08",
-    topics: { en: "ASP.NET MVC, ADO.NET, Web API", id: "ASP.NET MVC, ADO.NET, Web API" },
+    topics: {
+      en: "Web Form, Razor syntax, MVC, ADO.NET, Web API with Entity Framework",
+      id: "Web Form, sintaks Razor, MVC, ADO.NET, Web API dengan Entity Framework",
+    },
   },
   {
     id: "go-intermediate",
     name: "Go-Lang for Intermediate",
     issuer,
     date: "2025-02",
-    topics: { en: "Unit testing, SQL, HTTP requests", id: "Unit testing, SQL, HTTP request" },
+    topics: {
+      en: "Unit testing and TDD, functions and methods, SQL, HTTP requests, Polymer (data binding, observers, layout), deployment",
+      id: "Unit testing dan TDD, function dan method, SQL, HTTP request, Polymer (data binding, observer, layout), deployment",
+    },
   },
   {
     id: "csharp-beginner",
     name: "C# for Beginner",
     issuer,
     date: "2024-08",
-    topics: { en: "C# fundamentals", id: "Dasar-dasar C#" },
+    topics: {
+      en: "Data types and structures, control flow, OOP, web basics with controllers, ADO.NET, debugging",
+      id: "Tipe dan struktur data, alur kontrol, OOP, dasar web dengan controller, ADO.NET, debugging",
+    },
   },
   {
     id: "go-beginner",
     name: "Go-Lang for Beginner",
     issuer,
     date: "2024-02",
-    topics: { en: "Go fundamentals", id: "Dasar-dasar Go" },
+    topics: {
+      en: "Variables, types, constants, operators, control flow, structs, pointers, slices, maps, JSON web server, Polymer client routing",
+      id: "Variabel, tipe data, konstanta, operator, alur kontrol, struct, pointer, slice, map, web server JSON, client routing dengan Polymer",
+    },
   },
   {
     id: "web-programming",
     name: "Fundamental Web Programming",
     issuer,
     date: "2023-08",
-    topics: { en: "Web programming fundamentals", id: "Dasar-dasar pemrograman web" },
+    topics: {
+      en: "Go, J2EE (Servlet and JSP), .NET Framework, C#, ASP.NET server controls, CSS, application state",
+      id: "Go, J2EE (Servlet dan JSP), .NET Framework, C#, server control ASP.NET, CSS, application state",
+    },
   },
   {
     id: "networking",
     name: "Fundamental Networking",
     issuer,
     date: "2023-02",
-    topics: { en: "Computer networking fundamentals", id: "Dasar-dasar jaringan komputer" },
+    topics: {
+      en: "OSI model, TCP/IP, LAN design with Cisco Packet Tracer, Cisco, MikroTik, and Juniper routers",
+      id: "Model OSI, TCP/IP, desain LAN dengan Cisco Packet Tracer, router Cisco, MikroTik, dan Juniper",
+    },
   },
 ];

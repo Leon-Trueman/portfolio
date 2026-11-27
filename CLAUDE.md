@@ -67,8 +67,11 @@
   - Diagram actors: Customer, Browser (Snap popup), NeverBux Server (Laravel), Midtrans, Database.
 - Official thesis title: "Penerapan Rule-Based Expert System pada Sistem Informasi Penjualan dan Stok Barang Berbasis Web di Planet Cellular" (Universitas Gunadarma, 2026, grade A).
 - Rule engine class name in all docs and diagrams: `AIStockMonitoringService`.
-- Thesis flow: event `TransactionCreated` → listener `RunAIAnalysis` (`ShouldQueue`) → `AIStockMonitoringService::analyzeProductStock()` per product → results in `products.ai_status`, `products.ai_message`, and table `ai_logs` (`event_type = STOCK_ANALYSIS`). Rules are evaluated in priority order and stop at the first match.
-- 7 rules (priority order): Out of Stock (stock = 0) → New Product (age < 30 days, never sold) → Dead Stock (never sold, age > 60 days) → Slow Moving (no sales > 30 days) → Low Stock (stock ≤ 10 or predicted to run out < 7 days) → Fast Selling (≥ 20 units in 30 days) → Normal.
+- **The portfolio documents the IMPLEMENTATION** (`AIStockMonitoringService` code, thesis appendix L-10/L-11). Table 3.1 in the manuscript differs; the differences are kept in `thesis.designNotes` (data/thesis.js).
+- Thesis flow: event `TransactionCreated` → listener `RunAIAnalysis` (`ShouldQueue`) → `AIStockMonitoringService::analyzeProduct()` per product (`analyzeAll()` for all products; the listener in the appendix calls `analyzeProductStock()`) → updates `products.last_sold_at`, `total_sold`, `ai_status`, `ai_message`, and logs to `ai_logs` (`event_type = STOCK_ANALYSIS`). `resolveStatus()` evaluates rules in priority order and stops at the first match.
+- Facts: `stok`; `product_age_days` = `created_at` → now; `total_sold` = SUM(`transaction_details.qty`); `last_sold_at` = latest `transactions.tanggal`; `sales_last_30_days` = SUM(`qty`) in the last 30 days; `avg_daily_sales` = `sales_last_30_days / 30`; `days_until_out_of_stock` = `ceil(stok / avg_daily_sales)` (null if no sales).
+- 7 rules, implementation order: 1 OUT_OF_STOCK (`stok === 0`) → 2 NEW_PRODUCT (`product_age_days < 30`) → 3 DEAD_STOCK (`total_sold === 0 && product_age_days > 60`) → 4 SLOW_MOVING (`last_sold_at` exists and > 30 days ago) → 5 FAST_SELLING (`sales_last_30_days >= 20`) → 6 LOW_STOCK (`stok > 0 && days_until_out_of_stock < 7`) → 7 NORMAL. The validator enforces this order.
+- Table 3.1 (design) differs: Low Stock before Fast Selling; New Product also requires "never sold"; Low Stock also has a ≤ 10 units threshold.
 
 ## UX & interaction spec
 Adapt only the interaction patterns to the Dark Swiss Grid / Financial Telemetry theme. Do not copy the reference visuals (no white theme, no LEGO/toy style). All visible text comes from `data/` in EN and ID.
