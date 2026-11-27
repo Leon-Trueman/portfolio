@@ -33,7 +33,7 @@ const projectsShared = {
     name: "NeverBux",
     link: "https://neverbux.com",
     linkText: "neverbux.com",
-    stack: ["Laravel", "Blade", "Alpine.js", "MySQL", "Midtrans (QRIS)", "Roblox Public API"],
+    stack: ["Laravel", "Blade", "Alpine.js", "MySQL", "Midtrans Snap (QRIS)", "Roblox Public API"],
   },
   planet: {
     slug: "planet-cellular",
@@ -92,7 +92,7 @@ export const content = {
         features: [
           "Roblox account lookup with avatar, display name, and user ID, confirmed before checkout",
           "Server-side pricing with a 0.9% platform fee and time-limited referral and promo codes",
-          "QRIS payment through the Midtrans payment gateway, with a countdown before the code expires",
+          "QRIS payment through the Midtrans payment gateway (Snap API), with a countdown before the code expires",
           "Payment notifications (webhooks) with signature verification and idempotent processing, so a payment is never counted twice",
           "Order tracking with an order number plus email or WhatsApp",
           "Role-based admin panel for Owner and Admin: products, order claiming, status history, admin accounts, and a revenue dashboard",
@@ -148,7 +148,7 @@ export const content = {
     },
     skills: [
       { group: "Build", items: ["PHP", "Laravel", "Blade", "Alpine.js", "JavaScript", "HTML5", "CSS"] },
-      { group: "Data & integrations", items: ["MySQL", "SQL", "Database design (ERD)", "REST APIs", "Midtrans QRIS", "Webhooks"] },
+      { group: "Data & integrations", items: ["MySQL", "SQL", "Database design (ERD)", "REST APIs", "Midtrans Snap (QRIS)", "Webhooks"] },
       { group: "Plan & test", items: ["Requirements (PRD)", "SDLC Waterfall", "UML", "Blackbox testing", "UAT"] },
       { group: "Tools", items: ["Git", "GitHub", "VS Code", "XAMPP", "Microsoft Office"] },
     ],
@@ -225,7 +225,7 @@ export const content = {
         features: [
           "Pencarian akun Roblox (avatar, display name, User ID) dan konfirmasi sebelum checkout",
           "Harga dan biaya platform 0,9% dihitung di server, plus kode referral dan promo dengan masa berlaku",
-          "Pembayaran QRIS melalui payment gateway Midtrans, dengan hitung mundur sebelum kode kedaluwarsa",
+          "Pembayaran QRIS melalui Midtrans (Snap API), dengan hitung mundur sebelum kode kedaluwarsa",
           "Notifikasi pembayaran (webhook) dengan verifikasi signature dan proses idempoten, sehingga satu pembayaran tidak tercatat dua kali",
           "Lacak pesanan dengan nomor order ditambah email atau WhatsApp",
           "Panel admin berbasis peran (Owner dan Admin): produk, klaim order, riwayat status, akun admin, dan dashboard pendapatan",
@@ -281,7 +281,7 @@ export const content = {
     },
     skills: [
       { group: "Pengembangan", items: ["PHP", "Laravel", "Blade", "Alpine.js", "JavaScript", "HTML5", "CSS"] },
-      { group: "Data & integrasi", items: ["MySQL", "SQL", "Desain database (ERD)", "REST API", "Midtrans QRIS", "Webhook"] },
+      { group: "Data & integrasi", items: ["MySQL", "SQL", "Desain database (ERD)", "REST API", "Midtrans Snap (QRIS)", "Webhook"] },
       { group: "Analisis & pengujian", items: ["Kebutuhan (PRD)", "SDLC Waterfall", "UML", "Blackbox testing", "UAT"] },
       { group: "Tools", items: ["Git", "GitHub", "VS Code", "XAMPP", "Microsoft Office"] },
     ],
