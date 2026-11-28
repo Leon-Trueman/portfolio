@@ -55,8 +55,6 @@ export const en = {
     status: { live: "Live", thesis: "Thesis", planned: "Planned" },
     modulesLabel: "Modules",
     stackLabel: "Stack",
-    caseStudy: "Case study",
-    caseStudySoon: "The case study arrives in Phase 5.",
     thesisMeta: "Thesis · Grade {grade} · {year}",
     stockStatuses: "Stock statuses, in rule order",
   },
@@ -64,6 +62,7 @@ export const en = {
   preview: {
     browserLabel: "Live preview",
     idleText: "Load the real site right here. Nothing is loaded until you click.",
+    cookieNote: "Loads neverbux.com, which may set its own cookies.",
     load: "Load live preview",
     loading: "Loading live site…",
     modeLabel: "Preview mode, interactions limited",
@@ -77,6 +76,24 @@ export const en = {
     blocked: "This site does not allow being shown inside another page.",
     error: "The live preview did not load in time.",
     disabled: "A live preview is not available for this project.",
+  },
+
+  caseModal: {
+    open: "Read case study",
+    close: "Close case study",
+    eyebrow: "Case study · {slot}",
+    context: "Context",
+    problem: "Problem",
+    myPart: "My part",
+    stack: "Stack",
+    flow: "Payment flow",
+    flowNote: "Midtrans Snap with QRIS. Hover or focus a step to highlight it in the diagram.",
+    security: "Security",
+    status: "Status",
+    visit: "Open {host}",
+    diagramTitle: "Midtrans Snap payment sequence",
+    diagramDesc: "Sequence diagram with three lifelines (Browser, Laravel Server, Midtrans) and seven steps, listed below the diagram.",
+    stepsLabel: "Steps",
   },
 
   stack: {

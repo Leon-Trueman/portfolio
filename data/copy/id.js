@@ -55,8 +55,6 @@ export const id = {
     status: { live: "Live", thesis: "Skripsi", planned: "Direncanakan" },
     modulesLabel: "Modul",
     stackLabel: "Stack",
-    caseStudy: "Studi kasus",
-    caseStudySoon: "Studi kasus hadir di Fase 5.",
     thesisMeta: "Skripsi · Nilai {grade} · {year}",
     stockStatuses: "Status stok, sesuai urutan aturan",
   },
@@ -64,6 +62,7 @@ export const id = {
   preview: {
     browserLabel: "Pratinjau langsung",
     idleText: "Muat situs aslinya di sini. Tidak ada yang dimuat sebelum Anda klik.",
+    cookieNote: "Memuat neverbux.com, yang bisa menyimpan cookie-nya sendiri.",
     load: "Muat pratinjau langsung",
     loading: "Memuat situs langsung…",
     modeLabel: "Mode pratinjau, interaksi terbatas",
@@ -77,6 +76,24 @@ export const id = {
     blocked: "Situs ini tidak mengizinkan ditampilkan di dalam halaman lain.",
     error: "Pratinjau langsung tidak termuat tepat waktu.",
     disabled: "Pratinjau langsung tidak tersedia untuk proyek ini.",
+  },
+
+  caseModal: {
+    open: "Baca studi kasus",
+    close: "Tutup studi kasus",
+    eyebrow: "Studi kasus · {slot}",
+    context: "Konteks",
+    problem: "Masalah",
+    myPart: "Bagian saya",
+    stack: "Stack",
+    flow: "Alur pembayaran",
+    flowNote: "Midtrans Snap dengan QRIS. Arahkan kursor atau fokus ke satu langkah untuk menyorotnya di diagram.",
+    security: "Keamanan",
+    status: "Status",
+    visit: "Buka {host}",
+    diagramTitle: "Urutan pembayaran Midtrans Snap",
+    diagramDesc: "Sequence diagram dengan tiga lifeline (Browser, Server Laravel, Midtrans) dan tujuh langkah, yang dirinci di bawah diagram.",
+    stepsLabel: "Langkah",
   },
 
   stack: {

@@ -61,60 +61,75 @@ export const projects = [
       ],
     },
     stack: ["Laravel", "Blade", "Alpine.js", "MySQL", "Midtrans Snap (QRIS)", "Roblox Public API"],
+    // Case study modal (Phase 5). myPart is reused from the project above, not repeated here.
     caseStudy: {
-      actors: [
-        { id: "customer", label: { en: "Customer", id: "Pelanggan" } },
-        { id: "browser", label: { en: "Browser (Snap popup)", id: "Browser (popup Snap)" } },
-        { id: "server", label: { en: "NeverBux Server (Laravel)", id: "Server NeverBux (Laravel)" } },
+      context: {
+        en: "Freelance project since September 2026 for a client in East Jakarta: a website for topping up and buying Robux.",
+        id: "Proyek freelance sejak September 2026 untuk klien di Jakarta Timur: website top-up dan jual Robux.",
+      },
+      problem: {
+        en: "The store needed automatic QRIS payments that are secure, and order statuses that are always accurate.",
+        id: "Toko ini butuh pembayaran QRIS otomatis yang aman dan status order yang selalu akurat.",
+      },
+      status: {
+        en: "Midtrans Production Approved & Live",
+        id: "Midtrans Production disetujui & live",
+      },
+      security: {
+        en: [
+          "The Midtrans Server Key stays on the server only; it is never sent to the browser.",
+          "Every notification is checked: signature_key = SHA512(order_id + status_code + gross_amount + ServerKey).",
+          "transaction_status (settlement / pending / expire / cancel / deny) is handled idempotently, so a repeated notification never processes an order twice.",
+          "An order status only changes from a verified notification, never from a browser redirect.",
+        ],
+        id: [
+          "Server Key Midtrans hanya ada di server dan tidak pernah dikirim ke browser.",
+          "Setiap notifikasi dicek: signature_key = SHA512(order_id + status_code + gross_amount + ServerKey).",
+          "transaction_status (settlement / pending / expire / cancel / deny) ditangani secara idempoten, sehingga notifikasi berulang tidak memproses order dua kali.",
+          "Status order hanya berubah dari notifikasi yang terverifikasi, bukan dari redirect browser.",
+        ],
+      },
+      // Sequence diagram: 3 lifelines, 7 steps (source: "NeverBux payment flow" in CLAUDE.md).
+      lifelines: [
+        { id: "browser", label: { en: "Browser", id: "Browser" } },
+        { id: "server", label: { en: "Laravel Server", id: "Server Laravel" } },
         { id: "midtrans", label: { en: "Midtrans", id: "Midtrans" } },
-        { id: "database", label: { en: "Database", id: "Database" } },
       ],
-      // Source of truth: "NeverBux payment flow" in CLAUDE.md.
-      paymentFlow: [
+      flow: [
         {
-          step: 1,
-          actor: "server",
-          target: "midtrans",
-          label: {
-            en: "Checkout: the server creates the transaction via Snap API and receives a snap_token.",
-            id: "Checkout: server membuat transaksi lewat Snap API dan menerima snap_token.",
-          },
+          step: 1, from: "browser", to: "server",
+          label: { en: "Checkout / create order", id: "Checkout / buat order" },
+          detail: { en: "The customer checks out and the Laravel server creates the order.", id: "Pelanggan checkout dan server Laravel membuat order." },
         },
         {
-          step: 2,
-          actor: "customer",
-          target: "browser",
-          label: {
-            en: "The browser opens the Snap popup (snap.pay(token)) and the customer pays with QRIS.",
-            id: "Browser membuka popup Snap (snap.pay(token)) dan pelanggan membayar dengan QRIS.",
-          },
+          step: 2, from: "server", to: "midtrans",
+          label: { en: "Create transaction (Snap API)", id: "Buat transaksi (Snap API)" },
+          detail: { en: "The server creates the transaction through the Midtrans Snap API.", id: "Server membuat transaksi lewat Midtrans Snap API." },
         },
         {
-          step: 3,
-          actor: "midtrans",
-          target: "server",
-          label: {
-            en: "Midtrans sends an HTTP Notification (webhook) to the server's notification URL.",
-            id: "Midtrans mengirim HTTP Notification (webhook) ke notification URL server.",
-          },
+          step: 3, from: "midtrans", to: "server", reply: true,
+          label: { en: "snap_token", id: "snap_token" },
+          detail: { en: "Midtrans returns a snap_token.", id: "Midtrans mengembalikan snap_token." },
         },
         {
-          step: 4,
-          actor: "server",
-          target: "server",
-          label: {
-            en: "The server verifies signature_key = SHA512(order_id + status_code + gross_amount + ServerKey) and rejects the request on mismatch.",
-            id: "Server memverifikasi signature_key = SHA512(order_id + status_code + gross_amount + ServerKey) dan menolak request jika tidak cocok.",
-          },
+          step: 4, from: "server", to: "browser", reply: true,
+          label: { en: "snap_token", id: "snap_token" },
+          detail: { en: "The server passes the snap_token to the browser.", id: "Server meneruskan snap_token ke browser." },
         },
         {
-          step: 5,
-          actor: "server",
-          target: "database",
-          label: {
-            en: "The server reads transaction_status (settlement / pending / expire / cancel / deny) and updates the order idempotently, so a duplicate notification never processes it twice.",
-            id: "Server membaca transaction_status (settlement / pending / expire / cancel / deny) dan memperbarui pesanan secara idempoten, sehingga notifikasi duplikat tidak memprosesnya dua kali.",
-          },
+          step: 5, from: "browser", to: "midtrans",
+          label: { en: "snap.pay(token) · pay with QRIS", id: "snap.pay(token) · bayar QRIS" },
+          detail: { en: "The browser opens the Snap popup with snap.pay(token) and the customer pays with QRIS.", id: "Browser membuka popup Snap dengan snap.pay(token) dan pelanggan membayar dengan QRIS." },
+        },
+        {
+          step: 6, from: "midtrans", to: "server", accent: true,
+          label: { en: "HTTP Notification (webhook)", id: "HTTP Notification (webhook)" },
+          detail: { en: "Midtrans sends an HTTP Notification (webhook) to the server's notification URL.", id: "Midtrans mengirim HTTP Notification (webhook) ke notification URL server." },
+        },
+        {
+          step: 7, from: "server", to: "server",
+          label: { en: "Verify signature_key · idempotent update", id: "Verifikasi signature_key · update idempoten" },
+          detail: { en: "The server verifies signature_key, then updates the order status idempotently.", id: "Server memverifikasi signature_key, lalu memperbarui status order secara idempoten." },
         },
       ],
     },

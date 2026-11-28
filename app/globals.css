@@ -85,6 +85,8 @@
   html {
     color-scheme: dark;
     background: var(--color-bg);
+    /* Keep the scrollbar space when modals/drawer lock body scroll, so the page does not shift. */
+    scrollbar-gutter: stable;
   }
   body {
     background: var(--color-bg);

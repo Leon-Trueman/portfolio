@@ -82,6 +82,24 @@ for (const p of projects) {
   if (p.livePreview?.enabled && !isHttpsUrl(p.livePreview.url)) fail(`projects[${p.slug}].livePreview.url must be https when enabled`);
 }
 
+// 3b. Case studies (live-case slots): every field present in EN and ID; flow steps reference lifelines.
+const bothLangs = (v) => v && !isEmpty(v.en) && !isEmpty(v.id);
+for (const p of projects.filter((x) => x.kind === "live-case")) {
+  const cs = p.caseStudy;
+  if (!cs) { fail(`projects[${p.slug}]: live-case slot needs a caseStudy`); continue; }
+  for (const key of ["context", "problem", "status", "security"]) if (!bothLangs(cs[key])) fail(`projects[${p.slug}].caseStudy.${key} must have en and id`);
+  if (!bothLangs(p.myPart)) fail(`projects[${p.slug}].myPart (used by the case study) must have en and id`);
+  const lifelineIds = new Set((cs.lifelines || []).map((l) => l.id));
+  if (lifelineIds.size < 2) fail(`projects[${p.slug}].caseStudy.lifelines: need at least 2`);
+  (cs.lifelines || []).forEach((l, i) => !bothLangs(l.label) && fail(`projects[${p.slug}].caseStudy.lifelines[${i}].label must have en and id`));
+  if (!Array.isArray(cs.flow) || !cs.flow.length) fail(`projects[${p.slug}].caseStudy.flow is empty`);
+  (cs.flow || []).forEach((s, i) => {
+    if (s.step !== i + 1) fail(`projects[${p.slug}].caseStudy.flow[${i}]: step ${s.step}, expected ${i + 1}`);
+    if (!lifelineIds.has(s.from) || !lifelineIds.has(s.to)) fail(`projects[${p.slug}].caseStudy.flow[${i}]: unknown lifeline "${s.from}" → "${s.to}"`);
+    if (!bothLangs(s.label) || !bothLangs(s.detail)) fail(`projects[${p.slug}].caseStudy.flow[${i}]: label and detail must have en and id`);
+  });
+}
+
 // 4. Modules: unique ids, references to projects/trainings exist, and both sides agree.
 const moduleIds = new Set();
 const trainingIds = new Set(trainings.map((t) => t.id));

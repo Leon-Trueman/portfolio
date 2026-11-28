@@ -5,7 +5,8 @@ import { useLang } from "../LangProvider";
 import Chapter from "../layout/Chapter";
 import StatusDot from "../ui/StatusDot";
 import LivePreview from "./LivePreview";
-import { btn, chip, monoLabel } from "../ui/styles";
+import CaseStudyModal from "./CaseStudyModal";
+import { chip, monoLabel } from "../ui/styles";
 
 // Unpublished slots are visible in development only.
 const showAll = process.env.NODE_ENV !== "production";
@@ -50,10 +51,7 @@ function LiveCase({ p }) {
         <LivePreview project={p} />
       </div>
       <div className="mt-5 flex flex-wrap items-center gap-3">
-        <button type="button" className={btn.secondary} disabled aria-describedby={`${p.slug}-case-note`}>
-          {t.work.caseStudy}
-        </button>
-        <span id={`${p.slug}-case-note`} className="text-sm text-muted">{t.work.caseStudySoon}</span>
+        {p.caseStudy && <CaseStudyModal project={p} />}
       </div>
     </>
   );

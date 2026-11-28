@@ -17,6 +17,10 @@
   - `components/stack/`: `ServerRack` (default `laravel` + `mysql`; intersection of published projects; related training; `aria-pressed`, `aria-live`), `GitHubTelemetry` (stats, 2D grid / 3D isometric SVG toggle, fallback card when data is `null`).
     - Decided (Phase 4): **Reset returns the rack to the default `laravel` + `mysql`** (never empty; disabled while already default). **GitHubTelemetry opens in 2D by default**; the 3D button stays.
   - `components/home/LivePreview.jsx` (Phase 4): click-to-load iframe in slot `#neverbux`. Phases idle → checking (`/api/frame-check`) → loading → ready | error (10 s timeout) | blocked (frame-check `false`). `sandbox="allow-scripts allow-same-origin"` only (no forms/popups/top-navigation, so no checkout or payment from inside the portfolio), `loading="lazy"`, `referrerPolicy="no-referrer"`. Desktop/Mobile toggle (`aria-pressed`; desktop 16:10 full width, mobile 390×700 centered; below 640px always mobile and the toggle is hidden). "Open in new tab" always visible. `livePreview.enabled: false` → small card with "Open site" only (no iframe, no frame-check).
+    - Decided (Phase 5): **no overlay over the iframe** (visitors can scroll and follow plain links inside; forms/popups stay blocked by the sandbox). A small muted note under the load button says the site may set its own cookies (`copy.*.preview.cookieNote`).
+  - `components/home/CaseStudyModal.jsx` (Phase 5): "Read case study" button + native `<dialog>` (`role="dialog"`, `aria-modal`, `aria-labelledby`, Tab focus trap, Esc/backdrop close, focus back to the trigger, body scroll locked, scroll position restored on close). Sections: Context, Problem, My part (reuses `project.myPart`), Stack (module chips), Payment flow (`SnapSequence`), Security, Status, "Open neverbux.com". Desktop panel max 900px; full screen below `sm`.
+  - `components/home/SnapSequence.jsx` (Phase 5): hand-made SVG sequence diagram from `caseStudy.lifelines` + `caseStudy.flow` (3 lifelines, 7 steps; `reply: true` = dashed, `accent: true` = webhook in accent). Colors via `currentColor`/token classes only. `role="img"` + `<title>`/`<desc>` per language, visible `<ol>` of the steps; hover/focus on a step highlights its arrow (200ms). Scrolls horizontally inside its own box on small screens (`min-width: 640px`).
+- `html { scrollbar-gutter: stable }` keeps the layout from shifting when the drawer/modals lock body scroll.
 - `app/api/frame-check/route.js`: `GET ?slug=<slug>` → `{ embeddable: true | false | null, reason }`. Whitelist: only `livePreview.url` of an enabled project (unknown slug or free URL → 404). 5 s timeout, upstream fetch cached 1 h (`s-maxage=3600`). `false` when X-Frame-Options is DENY/SAMEORIGIN/ALLOW-FROM or CSP `frame-ancestors` allows neither `*` nor the portfolio origin (`site.url`); `null` on error/timeout. Parsing lives in `lib/frame-policy.js` (pure).
   - Top bar has an `EN | ID` toggle (`aria-pressed`, labels `copy.*.nav.langCodes`); the drawer keeps `LangSelect`.
 - **`GITHUB_TOKEN` (env):** fine-grained, read-only, in `.env.local` (git-ignored via `.env*.local` / `.env`) and in Vercel env vars. Read ONLY in `lib/github.js` (server), called from `app/page.jsx` with `next: { revalidate: 21600 }` (page is ISR, 6 h). Never `NEXT_PUBLIC_`, never logged, never passed to the client — only the computed summary (`total`, `longestStreak`, `currentStreak`, `mostActiveWeekday`, `weekdayTotals`, `maxDay`, `weeks`) is. Missing token / API error → `null` → fallback card. Leak check: `grep` `.next/static` for `GITHUB_TOKEN` and `github_pat_` must be empty.
@@ -34,7 +38,7 @@
   - `modules.js`: 15 rack modules (categories incl. `tooling`) with honest `projects` / `trainings` sources (kept in sync with `projects[].modules`).
   - `trainings.js`, `education.js`.
 - Shape rules: translated field = `{ en, id }` read with `tr(field, lang)`; no functions in data (templates like `"{n} courses"` + `format()`); dates are ISO, shown with `formatMonth()` / `formatPeriod()`; status is a fixed code (`live` / `thesis` / `planned`) with labels in `copy.*.work.status`. Helpers in `lib/i18n.js`.
-- Validation: `npm run check:content` (`scripts/check-content.mjs`) runs automatically as `prebuild` and fails the build on: empty `en`/`id`, en/id copy key mismatch, duplicate slot/slug, unknown or one-sided module ↔ project/training references, "Duitku" anywhere in `data/`, thesis rules ≠ 7 or not ordered 1–7, functions in data, non-ISO dates.
+- Validation: `npm run check:content` (`scripts/check-content.mjs`) runs automatically as `prebuild` and fails the build on: empty `en`/`id`, en/id copy key mismatch, duplicate slot/slug, live-case slot without a complete bilingual `caseStudy` (context, problem, status, security, lifelines, flow with label + detail and valid lifeline refs), `livePreview.url` not https when enabled, unknown or one-sided module ↔ project/training references, "Duitku" anywhere in `data/`, thesis rules ≠ 7 or not ordered 1–7, functions in data, non-ISO dates.
 
 ## Locked design decisions
 - **Dark only.** Background `#0B0D10`, accent `#10B981`. No light mode, no theme toggle.
@@ -55,7 +59,7 @@
 
 ## Routing (implemented in Phase 3)
 - `/` = single page with Chapters 01–04, anchors `#intro`, `#work`, `#stack`, `#contact`. Slots have their slug as id (`#neverbux`, `#planet-cellular`).
-- NeverBux case study = modal on `/`, deep-linkable via `/#neverbux`.
+- NeverBux case study = modal on `/`. **`/#case-neverbux` opens it** after hydration (scrolls the slot into place behind it). Opening sets the hash to `#case-neverbux`, closing replaces it with `#neverbux` via `history.replaceState` (no scroll jump). **`/#neverbux` only scrolls to the slot** and never opens the modal (so the `/projects/neverbux` redirect lands on the slot).
 - **No `/work/planet-cellular` page.** The thesis is only the slot #05 card. `data/thesis.js` stays complete (the card uses part of it).
 - Legacy routes redirect via `next.config.mjs` (307 until Phase 9, then permanent):
   - `/about` → `/#stack`
@@ -72,14 +76,15 @@
 - [ ] Izin klien untuk embed NeverBux: belum dikonfirmasi Leon. Kalau tidak diizinkan, set `livePreview.enabled: false` di `data/projects.js`.
 
 ## Content facts (do not change without Leon's permission)
-- **NeverBux** (https://neverbux.com): Robux top-up website for a client, freelance since Sep 2026. Stack: Laravel, Blade, Alpine.js, MySQL, Midtrans Snap (QRIS), Roblox Public API. Payment gateway: Midtrans Payment Gateway (QRIS via Snap API) — Production Approved & Live. Features: Roblox account lookup; server-side pricing + 0.9% platform fee + time-limited promo codes; QRIS payment via Midtrans Snap; payment notification (webhook) with signature_key verification + idempotent processing; order tracking; role-based admin panel (Owner/Admin) with revenue dashboard. **Do NOT write that this project was built solo** (not confirmed).
+- **NeverBux** (https://neverbux.com): Robux top-up website for a client in East Jakarta (Jakarta Timur), freelance since Sep 2026. Stack: Laravel, Blade, Alpine.js, MySQL, Midtrans Snap (QRIS), Roblox Public API. Payment gateway: Midtrans Payment Gateway (QRIS via Snap API) — Production Approved & Live. Features: Roblox account lookup; server-side pricing + 0.9% platform fee + time-limited promo codes; QRIS payment via Midtrans Snap; payment notification (webhook) with signature_key verification + idempotent processing; order tracking; role-based admin panel (Owner/Admin) with revenue dashboard. **Do NOT write that this project was built solo** (not confirmed).
 - **NeverBux payment flow** (source for the Phase 5 case study modal and its SVG sequence diagram):
   1. Checkout → NeverBux server creates the transaction via Snap API → receives `snap_token`.
   2. Browser opens the Snap popup (`snap.pay(token)`) → customer pays with QRIS.
   3. Midtrans sends an HTTP Notification (webhook) to the server's notification URL.
   4. Server verifies `signature_key` = SHA512(`order_id` + `status_code` + `gross_amount` + ServerKey); on mismatch the request is rejected.
   5. Server reads `transaction_status` (`settlement` / `pending` / `expire` / `cancel` / `deny`) and updates the order idempotently (a duplicate notification never processes an order twice).
-  - Diagram actors: Customer, Browser (Snap popup), NeverBux Server (Laravel), Midtrans, Database.
+  - Diagram (Phase 5, decided by Leon): 3 lifelines — Browser, Laravel Server, Midtrans — and 7 steps: 1 Browser→Server checkout/create order · 2 Server→Midtrans create transaction (Snap API) · 3 Midtrans→Server `snap_token` · 4 Server→Browser `snap_token` · 5 Browser→Midtrans `snap.pay(token)`, pay with QRIS · 6 Midtrans→Server HTTP Notification (webhook, accent) · 7 Server self: verify `signature_key`, idempotent status update. Data: `projects.neverbux.caseStudy.lifelines` / `.flow`.
+  - Case study security points: Server Key only on the server; `signature_key` verification; idempotent `transaction_status` handling; order status changes only from a verified notification, never from a browser redirect. Status: "Midtrans Production Approved & Live".
 - Official thesis title: "Penerapan Rule-Based Expert System pada Sistem Informasi Penjualan dan Stok Barang Berbasis Web di Planet Cellular" (Universitas Gunadarma, 2026, grade A).
 - Rule engine class name in all docs and diagrams: `AIStockMonitoringService`.
 - **The portfolio documents the IMPLEMENTATION** (`AIStockMonitoringService` code, thesis appendix L-10/L-11). Table 3.1 in the manuscript differs; the differences are kept in `thesis.designNotes` (data/thesis.js).
@@ -132,7 +137,7 @@ Adapt only the interaction patterns to the Dark Swiss Grid / Financial Telemetry
 - [x] 3 — Page skeleton + Slide-Over Drawer + `app/api/status/route.js` + redirects (legacy pages removed)
 - [x] 3B — Architecture Server Rack + GitHub Telemetry (Chapter 03) + top bar EN | ID toggle
 - [x] 4 — Live Preview (NeverBux click-to-load iframe, frame-check route)
-- [ ] 5 — NeverBux case study
+- [x] 5 — NeverBux case study (modal, Snap sequence diagram, deep link `#case-neverbux`)
 - [ ] 7 — Creative Coding (#03 Swiss Grid Poster Engine → #02 Ledger Stream → #04 Signal Lab, separate repos)
 - [ ] 8 — Motion (incl. System Boot Preloader)
 - [ ] 9 — QA & release

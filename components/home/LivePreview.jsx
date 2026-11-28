@@ -137,6 +137,7 @@ export default function LivePreview({ project }) {
                 <button type="button" className={btn.primary} onClick={load}>
                   {p.load}
                 </button>
+                <p className="max-w-[28rem] text-xs text-muted">{p.cookieNote}</p>
               </div>
             )}
 
