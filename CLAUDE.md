@@ -59,13 +59,14 @@
 
 ## Routing (implemented in Phase 3)
 - `/` = single page with Chapters 01–04, anchors `#intro`, `#work`, `#stack`, `#contact`. Slots have their slug as id (`#neverbux`, `#planet-cellular`).
-- NeverBux case study = modal on `/`. **`/#case-neverbux` opens it** after hydration (scrolls the slot into place behind it). Opening sets the hash to `#case-neverbux`, closing replaces it with `#neverbux` via `history.replaceState` (no scroll jump). **`/#neverbux` only scrolls to the slot** and never opens the modal (so the `/projects/neverbux` redirect lands on the slot).
+- NeverBux case study = modal on `/`. **`/#case-neverbux` opens it** after hydration (scrolls the slot into place behind it). **`/#neverbux` only scrolls to the slot** and never opens the modal.
+- Back button (Phase 5b): opening with the button → `history.pushState(#case-neverbux)`; Close/Esc on that entry → `history.back()` (the `popstate` handler closes the dialog). Opened by a deep link (or the redirect) → Close/Esc → `history.replaceState(#neverbux)` so the visitor never leaves the site. `popstate`/`hashchange` to any other hash closes the modal; Forward to `#case-neverbux` reopens it. Scroll position is restored exactly and focus returns to the trigger.
 - **No `/work/planet-cellular` page.** The thesis is only the slot #05 card. `data/thesis.js` stays complete (the card uses part of it).
 - Legacy routes redirect via `next.config.mjs` (307 until Phase 9, then permanent):
   - `/about` → `/#stack`
   - `/contact` → `/#contact`
   - `/projects` → `/#work`
-  - `/projects/neverbux` → `/#neverbux`
+  - `/projects/neverbux` → `/#case-neverbux` (opens the case study; the old URL was the case-study page)
   - `/projects/planet-cellular` → `/#work`
 - Verified in Phase 3: the hash survives the 307 in the browser and lands on the target (scroll-margin offsets the sticky top bar), so no client-side `?to=` fallback is needed.
 
@@ -76,7 +77,7 @@
 - [ ] Izin klien untuk embed NeverBux: belum dikonfirmasi Leon. Kalau tidak diizinkan, set `livePreview.enabled: false` di `data/projects.js`.
 
 ## Content facts (do not change without Leon's permission)
-- **NeverBux** (https://neverbux.com): Robux top-up website for a client in East Jakarta (Jakarta Timur), freelance since Sep 2026. Stack: Laravel, Blade, Alpine.js, MySQL, Midtrans Snap (QRIS), Roblox Public API. Payment gateway: Midtrans Payment Gateway (QRIS via Snap API) — Production Approved & Live. Features: Roblox account lookup; server-side pricing + 0.9% platform fee + time-limited promo codes; QRIS payment via Midtrans Snap; payment notification (webhook) with signature_key verification + idempotent processing; order tracking; role-based admin panel (Owner/Admin) with revenue dashboard. **Do NOT write that this project was built solo** (not confirmed).
+- **NeverBux** (https://neverbux.com): Robux top-up website for a client, freelance since Sep 2026. **The client's location is NOT shown anywhere on the web** (Leon's decision, Phase 5b). Stack: Laravel, Blade, Alpine.js, MySQL, Midtrans Snap (QRIS), Roblox Public API. Payment gateway: Midtrans Payment Gateway (QRIS via Snap API) — Production Approved & Live. Features: Roblox account lookup; server-side pricing + 0.9% platform fee + time-limited promo codes; QRIS payment via Midtrans Snap; payment notification (webhook) with signature_key verification + idempotent processing; order tracking; role-based admin panel (Owner/Admin) with revenue dashboard. **Do NOT write that this project was built solo** (not confirmed).
 - **NeverBux payment flow** (source for the Phase 5 case study modal and its SVG sequence diagram):
   1. Checkout → NeverBux server creates the transaction via Snap API → receives `snap_token`.
   2. Browser opens the Snap popup (`snap.pay(token)`) → customer pays with QRIS.
@@ -84,7 +85,7 @@
   4. Server verifies `signature_key` = SHA512(`order_id` + `status_code` + `gross_amount` + ServerKey); on mismatch the request is rejected.
   5. Server reads `transaction_status` (`settlement` / `pending` / `expire` / `cancel` / `deny`) and updates the order idempotently (a duplicate notification never processes an order twice).
   - Diagram (Phase 5, decided by Leon): 3 lifelines — Browser, Laravel Server, Midtrans — and 7 steps: 1 Browser→Server checkout/create order · 2 Server→Midtrans create transaction (Snap API) · 3 Midtrans→Server `snap_token` · 4 Server→Browser `snap_token` · 5 Browser→Midtrans `snap.pay(token)`, pay with QRIS · 6 Midtrans→Server HTTP Notification (webhook, accent) · 7 Server self: verify `signature_key`, idempotent status update. Data: `projects.neverbux.caseStudy.lifelines` / `.flow`.
-  - Case study security points: Server Key only on the server; `signature_key` verification; idempotent `transaction_status` handling; order status changes only from a verified notification, never from a browser redirect. Status: "Midtrans Production Approved & Live".
+  - Case study security points: Server Key only on the server; `signature_key` verification; idempotent `transaction_status` handling; order status changes only from a verified notification, never from a browser redirect. Status: EN "Midtrans Production Approved & Live" / ID "Midtrans Production sudah disetujui & aktif".
 - Official thesis title: "Penerapan Rule-Based Expert System pada Sistem Informasi Penjualan dan Stok Barang Berbasis Web di Planet Cellular" (Universitas Gunadarma, 2026, grade A).
 - Rule engine class name in all docs and diagrams: `AIStockMonitoringService`.
 - **The portfolio documents the IMPLEMENTATION** (`AIStockMonitoringService` code, thesis appendix L-10/L-11). Table 3.1 in the manuscript differs; the differences are kept in `thesis.designNotes` (data/thesis.js).
@@ -137,7 +138,7 @@ Adapt only the interaction patterns to the Dark Swiss Grid / Financial Telemetry
 - [x] 3 — Page skeleton + Slide-Over Drawer + `app/api/status/route.js` + redirects (legacy pages removed)
 - [x] 3B — Architecture Server Rack + GitHub Telemetry (Chapter 03) + top bar EN | ID toggle
 - [x] 4 — Live Preview (NeverBux click-to-load iframe, frame-check route)
-- [x] 5 — NeverBux case study (modal, Snap sequence diagram, deep link `#case-neverbux`)
+- [x] 5 — NeverBux case study (modal, Snap sequence diagram, deep link `#case-neverbux`; 5b: Back button, redirect to the modal, copy fixes)
 - [ ] 7 — Creative Coding (#03 Swiss Grid Poster Engine → #02 Ledger Stream → #04 Signal Lab, separate repos)
 - [ ] 8 — Motion (incl. System Boot Preloader)
 - [ ] 9 — QA & release

@@ -64,8 +64,8 @@ export const projects = [
     // Case study modal (Phase 5). myPart is reused from the project above, not repeated here.
     caseStudy: {
       context: {
-        en: "Freelance project since September 2026 for a client in East Jakarta: a website for topping up and buying Robux.",
-        id: "Proyek freelance sejak September 2026 untuk klien di Jakarta Timur: website top-up dan jual Robux.",
+        en: "Freelance project since September 2026 for a client: a website for topping up and buying Robux.",
+        id: "Proyek freelance sejak September 2026 untuk klien: website top-up dan jual Robux.",
       },
       problem: {
         en: "The store needed automatic QRIS payments that are secure, and order statuses that are always accurate.",
@@ -73,7 +73,7 @@ export const projects = [
       },
       status: {
         en: "Midtrans Production Approved & Live",
-        id: "Midtrans Production disetujui & live",
+        id: "Midtrans Production sudah disetujui & aktif",
       },
       security: {
         en: [

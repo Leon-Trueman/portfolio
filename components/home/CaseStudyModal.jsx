@@ -10,8 +10,10 @@ import { btn, chip, monoLabel } from "../ui/styles";
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-// Case study dialog for a live-case slot. Deep link: /#case-<slug> opens it after hydration;
-// opening sets that hash, closing replaces it with #<slug> (history.replaceState, no scroll jump).
+// Case study dialog for a live-case slot, with Back-button support:
+// - Opened by the button → pushState(#case-<slug>); Close/Esc → history.back() (popstate closes it).
+// - Opened by a deep link (/#case-<slug> on load) → Close uses replaceState(#<slug>) so the visitor stays on the site.
+// - popstate to any other hash closes it. Scroll position is restored and focus returns to the trigger.
 export default function CaseStudyModal({ project }) {
   const { t, lang } = useLang();
   const cm = t.caseModal;
@@ -20,28 +22,48 @@ export default function CaseStudyModal({ project }) {
   const [open, setOpen] = useState(false);
   const dialogRef = useRef(null);
   const triggerRef = useRef(null);
+  const ownEntry = useRef(false); // true when the #case entry was pushed by us (or by an in-page link)
   const host = new URL(project.liveUrl).host;
 
   const openModal = useCallback(() => {
+    if (location.hash !== caseHash) history.pushState({ caseModal: project.slug }, "", caseHash);
+    ownEntry.current = true;
     setOpen(true);
-    history.replaceState(null, "", caseHash);
-  }, [caseHash]);
+  }, [caseHash, project.slug]);
 
   const closeModal = useCallback(() => {
+    if (ownEntry.current && location.hash === caseHash) {
+      history.back(); // popstate below closes the dialog
+      return;
+    }
+    ownEntry.current = false;
+    history.replaceState(history.state, "", `#${project.slug}`);
     setOpen(false);
-    history.replaceState(null, "", `#${project.slug}`);
-  }, [project.slug]);
+  }, [caseHash, project.slug]);
 
-  // Deep link: open when the hash is #case-<slug> (on load and on later hash changes).
   useEffect(() => {
-    function sync() {
-      if (location.hash !== caseHash) return;
+    // Deep link on first load: open, place the slot behind the dialog, close later with replaceState.
+    if (location.hash === caseHash) {
+      ownEntry.current = false;
       document.getElementById(project.slug)?.scrollIntoView({ block: "start", behavior: "instant" });
       setOpen(true);
     }
-    sync();
-    window.addEventListener("hashchange", sync);
-    return () => window.removeEventListener("hashchange", sync);
+    // Back/Forward: follow the hash. An in-page link to #case-<slug> creates its own entry too.
+    function onHistory() {
+      if (location.hash === caseHash) {
+        ownEntry.current = true;
+        setOpen(true);
+      } else {
+        ownEntry.current = false;
+        setOpen(false);
+      }
+    }
+    window.addEventListener("popstate", onHistory);
+    window.addEventListener("hashchange", onHistory);
+    return () => {
+      window.removeEventListener("popstate", onHistory);
+      window.removeEventListener("hashchange", onHistory);
+    };
   }, [caseHash, project.slug]);
 
   // Show/hide the native dialog, lock body scroll, trap focus, restore focus to the trigger.
