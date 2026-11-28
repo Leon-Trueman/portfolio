@@ -80,6 +80,9 @@ for (const p of projects) {
   if (p.kind !== "doc" && !p.livePreview) fail(`projects[${p.slug}]: live slot needs a livePreview object`);
   if (p.kind === "doc" && p.livePreview?.enabled) fail(`projects[${p.slug}]: doc slot cannot have an enabled live preview`);
   if (p.livePreview?.enabled && !isHttpsUrl(p.livePreview.url)) fail(`projects[${p.slug}].livePreview.url must be https when enabled`);
+  if (p.published && p.kind !== "doc" && !isHttpsUrl(p.liveUrl)) fail(`projects[${p.slug}]: a published live slot needs an https liveUrl`);
+  if (p.published && p.status === "planned") fail(`projects[${p.slug}]: published slot cannot have status "planned"`);
+  if (p.repoUrl != null && !isHttpsUrl(p.repoUrl)) fail(`projects[${p.slug}].repoUrl must be an https URL`);
 }
 
 // 3b. Case studies (live-case slots): every field present in EN and ID; flow steps reference lifelines.

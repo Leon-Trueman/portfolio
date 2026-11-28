@@ -91,10 +91,31 @@ export const modules = [
     trainings: [],
   },
   {
+    id: "javascript",
+    label: "JavaScript (Vanilla)",
+    category: "frontend",
+    projects: ["swiss-grid-poster"],
+    trainings: [],
+  },
+  {
+    id: "svg",
+    label: "SVG",
+    category: "frontend",
+    projects: ["swiss-grid-poster"],
+    trainings: [],
+  },
+  {
     id: "git-github",
     label: "Git & GitHub",
     category: "tooling",
-    projects: ["neverbux"],
+    projects: ["neverbux", "swiss-grid-poster"],
+    trainings: [],
+  },
+  {
+    id: "vite",
+    label: "Vite",
+    category: "tooling",
+    projects: ["swiss-grid-poster"],
     trainings: [],
   },
   {

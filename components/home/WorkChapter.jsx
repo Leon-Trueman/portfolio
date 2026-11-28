@@ -6,7 +6,8 @@ import Chapter from "../layout/Chapter";
 import StatusDot from "../ui/StatusDot";
 import LivePreview from "./LivePreview";
 import CaseStudyModal from "./CaseStudyModal";
-import { chip, monoLabel } from "../ui/styles";
+import { ExternalIcon } from "../Icons";
+import { btn, chip, monoLabel } from "../ui/styles";
 
 // Unpublished slots are visible in development only.
 const showAll = process.env.NODE_ENV !== "production";
@@ -53,6 +54,39 @@ function LiveCase({ p }) {
       <div className="mt-5 flex flex-wrap items-center gap-3">
         {p.caseStudy && <CaseStudyModal project={p} />}
       </div>
+    </>
+  );
+}
+
+// Published "live" slot (Creative Coding): summary, modules, click-to-load preview, source link.
+function LiveSlot({ p }) {
+  const { t, lang } = useLang();
+  const moduleLabels = p.modules.map((id) => modules.find((m) => m.id === id).label);
+  const title = tr(p.title, lang);
+  return (
+    <>
+      <h3 className="text-3xl font-bold">{title}</h3>
+      <p className="mt-3 max-w-[42rem] text-muted">{tr(p.summary, lang)}</p>
+      <div className="mt-5">
+        <Chips items={moduleLabels} label={t.work.modulesLabel} />
+      </div>
+      <div className="mt-6">
+        <LivePreview project={p} />
+      </div>
+      {p.repoUrl && (
+        <div className="mt-5">
+          <a
+            className={btn.secondary}
+            href={p.repoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={format(t.work.sourceCodeLabel, { title })}
+          >
+            <ExternalIcon />
+            {t.work.sourceCode}
+          </a>
+        </div>
+      )}
     </>
   );
 }
@@ -107,7 +141,7 @@ export default function WorkChapter() {
               ) : p.kind === "doc" ? (
                 <ThesisCard p={p} />
               ) : (
-                <PlannedSlot p={p} />
+                <LiveSlot p={p} />
               )}
             </article>
           </li>

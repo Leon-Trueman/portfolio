@@ -57,12 +57,14 @@ export const en = {
     stackLabel: "Stack",
     thesisMeta: "Thesis · Grade {grade} · {year}",
     stockStatuses: "Stock statuses, in rule order",
+    sourceCode: "Source code",
+    sourceCodeLabel: "Source code of {title} on GitHub (opens in a new tab)",
   },
 
   preview: {
     browserLabel: "Live preview",
     idleText: "Load the real site right here. Nothing is loaded until you click.",
-    cookieNote: "Loads neverbux.com, which may set its own cookies.",
+    cookieNote: "Loads {host}, which may set its own cookies.",
     load: "Load live preview",
     loading: "Loading live site…",
     modeLabel: "Preview mode, interactions limited",

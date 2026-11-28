@@ -57,12 +57,14 @@ export const id = {
     stackLabel: "Stack",
     thesisMeta: "Skripsi · Nilai {grade} · {year}",
     stockStatuses: "Status stok, sesuai urutan aturan",
+    sourceCode: "Kode sumber",
+    sourceCodeLabel: "Kode sumber {title} di GitHub (buka di tab baru)",
   },
 
   preview: {
     browserLabel: "Pratinjau langsung",
     idleText: "Muat situs aslinya di sini. Tidak ada yang dimuat sebelum Anda klik.",
-    cookieNote: "Memuat neverbux.com, yang bisa menyimpan cookie-nya sendiri.",
+    cookieNote: "Memuat {host}, yang bisa menyimpan cookie-nya sendiri.",
     load: "Muat pratinjau langsung",
     loading: "Memuat situs langsung…",
     modeLabel: "Mode pratinjau, interaksi terbatas",

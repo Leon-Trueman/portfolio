@@ -20,6 +20,8 @@
     - Decided (Phase 5): **no overlay over the iframe** (visitors can scroll and follow plain links inside; forms/popups stay blocked by the sandbox). A small muted note under the load button says the site may set its own cookies (`copy.*.preview.cookieNote`).
   - `components/home/CaseStudyModal.jsx` (Phase 5): "Read case study" button + native `<dialog>` (`role="dialog"`, `aria-modal`, `aria-labelledby`, Tab focus trap, Esc/backdrop close, focus back to the trigger, body scroll locked, scroll position restored on close). Sections: Context, Problem, My part (reuses `project.myPart`), Stack (module chips), Payment flow (`SnapSequence`), Security, Status, "Open neverbux.com". Desktop panel max 900px; full screen below `sm`.
   - `components/home/SnapSequence.jsx` (Phase 5): hand-made SVG sequence diagram from `caseStudy.lifelines` + `caseStudy.flow` (3 lifelines, 7 steps; `reply: true` = dashed, `accent: true` = webhook in accent). Colors via `currentColor`/token classes only. `role="img"` + `<title>`/`<desc>` per language, visible `<ol>` of the steps; hover/focus on a step highlights its arrow (200ms). Scrolls horizontally inside its own box on small screens (`min-width: 640px`).
+  - `WorkChapter` `LiveSlot` (Phase 7.1): published `kind: "live"` slots render title, summary, module chips, `LivePreview`, and a "Source code" link when `repoUrl` is set (`copy.*.work.sourceCode`). `copy.*.preview.cookieNote` is a `{host}` template.
+  - `ServerRack` offers only modules with a visible source (a published project or a training); modules used only by unpublished slots appear automatically when the slot is published.
 - `html { scrollbar-gutter: stable }` keeps the layout from shifting when the drawer/modals lock body scroll.
 - `app/api/frame-check/route.js`: `GET ?slug=<slug>` → `{ embeddable: true | false | null, reason }`. Whitelist: only `livePreview.url` of an enabled project (unknown slug or free URL → 404). 5 s timeout, upstream fetch cached 1 h (`s-maxage=3600`). `false` when X-Frame-Options is DENY/SAMEORIGIN/ALLOW-FROM or CSP `frame-ancestors` allows neither `*` nor the portfolio origin (`site.url`); `null` on error/timeout. Parsing lives in `lib/frame-policy.js` (pure).
   - Top bar has an `EN | ID` toggle (`aria-pressed`, labels `copy.*.nav.langCodes`); the drawer keeps `LangSelect`.
@@ -38,7 +40,7 @@
   - `modules.js`: 15 rack modules (categories incl. `tooling`) with honest `projects` / `trainings` sources (kept in sync with `projects[].modules`).
   - `trainings.js`, `education.js`.
 - Shape rules: translated field = `{ en, id }` read with `tr(field, lang)`; no functions in data (templates like `"{n} courses"` + `format()`); dates are ISO, shown with `formatMonth()` / `formatPeriod()`; status is a fixed code (`live` / `thesis` / `planned`) with labels in `copy.*.work.status`. Helpers in `lib/i18n.js`.
-- Validation: `npm run check:content` (`scripts/check-content.mjs`) runs automatically as `prebuild` and fails the build on: empty `en`/`id`, en/id copy key mismatch, duplicate slot/slug, live-case slot without a complete bilingual `caseStudy` (context, problem, status, security, lifelines, flow with label + detail and valid lifeline refs), `livePreview.url` not https when enabled, unknown or one-sided module ↔ project/training references, "Duitku" anywhere in `data/`, thesis rules ≠ 7 or not ordered 1–7, functions in data, non-ISO dates.
+- Validation: `npm run check:content` (`scripts/check-content.mjs`) runs automatically as `prebuild` and fails the build on: empty `en`/`id`, en/id copy key mismatch, duplicate slot/slug, live-case slot without a complete bilingual `caseStudy` (context, problem, status, security, lifelines, flow with label + detail and valid lifeline refs), `livePreview.url` not https when enabled, published live slot without an https `liveUrl`, published slot with status `planned`, `repoUrl` not https, unknown or one-sided module ↔ project/training references, "Duitku" anywhere in `data/`, thesis rules ≠ 7 or not ordered 1–7, functions in data, non-ISO dates.
 
 ## Locked design decisions
 - **Dark only.** Background `#0B0D10`, accent `#10B981`. No light mode, no theme toggle.
@@ -74,6 +76,7 @@
 - Phase 1: update `next` to the latest 15.x patch, run `npm audit`, report results. Never run `npm audit fix --force`.
 
 ## Pending (needs Leon)
+- [ ] Swiss Grid Poster: create the GitHub repo `Leon-Trueman/swiss-grid-poster` + push (no `gh` CLI here), deploy to Vercel, then fill the URL in slot #03.
 - [ ] Izin klien untuk embed NeverBux: belum dikonfirmasi Leon. Kalau tidak diizinkan, set `livePreview.enabled: false` di `data/projects.js`.
 
 ## Content facts (do not change without Leon's permission)
@@ -140,5 +143,6 @@ Adapt only the interaction patterns to the Dark Swiss Grid / Financial Telemetry
 - [x] 4 — Live Preview (NeverBux click-to-load iframe, frame-check route)
 - [x] 5 — NeverBux case study (modal, Snap sequence diagram, deep link `#case-neverbux`; 5b: Back button, redirect to the modal, copy fixes)
 - [ ] 7 — Creative Coding (#03 Swiss Grid Poster Engine → #02 Ledger Stream → #04 Signal Lab, separate repos)
+  - [x] 7.1 — Swiss Grid Poster Engine: repo `C:Projectsswiss-grid-poster` (Vite + vanilla JS + SVG, `vercel.json` CSP `frame-ancestors 'self' https://leon-trueman.vercel.app http://localhost:3000`). Portfolio slot #03 filled (period 2026-11, modules `javascript`, `svg`, `vite`, `git-github`, `repoUrl`), still `published: false` until the Vercel URL exists. To publish: set `liveUrl` + `livePreview.url` (https), `published: true`, `status: "live"`, `livePreview.enabled: true`.
 - [ ] 8 — Motion (incl. System Boot Preloader)
 - [ ] 9 — QA & release

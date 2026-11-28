@@ -9,6 +9,10 @@ const CATEGORY_ORDER = ["backend", "frontend", "data", "integration", "method", 
 const DEFAULT_EQUIPPED = ["laravel", "mysql"];
 const MIN_EMPTY = 4;
 const byId = Object.fromEntries(modules.map((m) => [m.id, m]));
+// A module is offered only when it has a visible source: a published project or a training.
+// Modules used only by unpublished slots appear automatically once that slot is published.
+const publishedSlugs = new Set(projects.filter((p) => p.published).map((p) => p.slug));
+const rackModules = modules.filter((m) => m.trainings.length || m.projects.some((slug) => publishedSlugs.has(slug)));
 
 // Architecture Server Rack: install modules, see which projects use ALL of them.
 // Spec: "UX & interaction spec" §3 in CLAUDE.md. State is not persisted.
@@ -41,7 +45,7 @@ export default function ServerRack() {
         <h4 className={`${monoLabel} mt-6`}>{r.modulesPanel}</h4>
         <div className="mt-3 divide-y divide-line border-y border-line">
           {CATEGORY_ORDER.map((cat) => {
-            const items = modules.filter((m) => m.category === cat);
+            const items = rackModules.filter((m) => m.category === cat);
             if (!items.length) return null;
             return (
               <div key={cat} className="grid gap-2 py-3 sm:grid-cols-[7.5rem_1fr] sm:gap-3">

@@ -154,16 +154,19 @@ export const projects = [
     slot: 3,
     slug: "swiss-grid-poster",
     kind: "live",
+    // To publish once deployed on Vercel: set liveUrl + livePreview.url to the https deploy URL,
+    // then published: true, status: "live", livePreview.enabled: true (the validator checks the rest).
     published: false,
     status: "planned",
-    period: null,
+    period: { start: "2026-11", end: null },
     liveUrl: null,
+    repoUrl: "https://github.com/Leon-Trueman/swiss-grid-poster",
     livePreview: { enabled: false, url: null },
-    modules: [],
+    modules: ["javascript", "svg", "vite", "git-github"],
     title: { en: "Swiss Grid Poster Engine", id: "Swiss Grid Poster Engine" },
     summary: {
-      en: "A generator for Swiss-style typographic posters built on a strict grid.",
-      id: "Generator poster tipografi bergaya Swiss yang dibangun di atas grid yang ketat.",
+      en: "A browser tool that composes Swiss-style typographic posters on a strict column and baseline grid, with a seeded Randomize and SVG/PNG export.",
+      id: "Alat berbasis browser yang menyusun poster tipografi bergaya Swiss di atas grid kolom dan baseline yang ketat, dengan Randomize berbasis seed serta ekspor SVG/PNG.",
     },
   },
   {
