@@ -154,14 +154,13 @@ export const projects = [
     slot: 3,
     slug: "swiss-grid-poster",
     kind: "live",
-    // To publish once deployed on Vercel: set liveUrl + livePreview.url to the https deploy URL,
-    // then published: true, status: "live", livePreview.enabled: true (the validator checks the rest).
-    published: false,
-    status: "planned",
+    published: true,
+    status: "live",
     period: { start: "2026-11", end: null },
-    liveUrl: null,
+    liveUrl: "https://swiss-grid-poster-one.vercel.app",
     repoUrl: "https://github.com/Leon-Trueman/swiss-grid-poster",
-    livePreview: { enabled: false, url: null },
+    // Embeddable: the app sends CSP frame-ancestors for the portfolio origin (vercel.json in its repo).
+    livePreview: { enabled: true, url: "https://swiss-grid-poster-one.vercel.app" },
     modules: ["javascript", "svg", "vite", "git-github"],
     title: { en: "Swiss Grid Poster Engine", id: "Swiss Grid Poster Engine" },
     summary: {
