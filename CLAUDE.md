@@ -20,6 +20,9 @@
     - Decided (Phase 5): **no overlay over the iframe** (visitors can scroll and follow plain links inside; forms/popups stay blocked by the sandbox). A small muted note under the load button says the site may set its own cookies (`copy.*.preview.cookieNote`).
   - `components/home/CaseStudyModal.jsx` (Phase 5): "Read case study" button + native `<dialog>` (`role="dialog"`, `aria-modal`, `aria-labelledby`, Tab focus trap, Esc/backdrop close, focus back to the trigger, body scroll locked, scroll position restored on close). Sections: Context, Problem, My part (reuses `project.myPart`), Stack (module chips), Payment flow (`SnapSequence`), Security, Status, "Open neverbux.com". Desktop panel max 900px; full screen below `sm`.
   - `components/home/SnapSequence.jsx` (Phase 5): hand-made SVG sequence diagram from `caseStudy.lifelines` + `caseStudy.flow` (3 lifelines, 7 steps; `reply: true` = dashed, `accent: true` = webhook in accent). Colors via `currentColor`/token classes only. `role="img"` + `<title>`/`<desc>` per language, visible `<ol>` of the steps; hover/focus on a step highlights its arrow (200ms). Scrolls horizontally inside its own box on small screens (`min-width: 640px`).
+  - `components/home/useHashDialog.js` + `components/ui/DocDialog.jsx` (Phase 6): shared hash-modal behaviour (pushState/back, deep link → replaceState, popstate/hashchange, focus trap, scroll lock + restore, focus back to trigger) and dialog shell. Used by `CaseStudyModal` and `ThesisDocModal`. `SnapSequence` takes optional `title` / `desc` / `stepsLabel` props (default: the NeverBux case-study copy).
+  - `components/home/ThesisDocModal.jsx` (Phase 6): slot #05 "Read technical doc" → `#case-thesis`. Sections: Problem, Architecture flow (`SnapSequence` with `thesis.architecture`, 4 lifelines, 8 steps), Rules first match (table with `<caption>` + `th scope`), Input facts & formulas (table) + class constants, Stack + one testing line. Copy: `copy.*.thesisDoc`.
+  - `WorkChapter`: unpublished slots render `DevSlot` ("In development" / "Sedang dikembangkan" card: title + one-line concept, no preview, no links) in production too.
   - `WorkChapter` `LiveSlot` (Phase 7.1): published `kind: "live"` slots render title, summary, module chips, `LivePreview`, and a "Source code" link when `repoUrl` is set (`copy.*.work.sourceCode`). `copy.*.preview.cookieNote` is a `{host}` template.
   - `ServerRack` offers only modules with a visible source (a published project or a training); modules used only by unpublished slots appear automatically when the slot is published.
 - `html { scrollbar-gutter: stable }` keeps the layout from shifting when the drawer/modals lock body scroll.
@@ -36,11 +39,11 @@
   - `site.js`: untranslated facts (contact, links, `githubUsername`, `cvFile`, `cvPreview`, `availability`, `statusTargets`).
   - `copy/en.js` + `copy/id.js`: all UI labels; keys must be identical.
   - `projects.js`: Work slots 1–5 (`kind`, `published`, `status` code, ISO `period`, `liveUrl`, `livePreview: { enabled, url }` (url must be https when enabled; doc slots have none), `modules`, NeverBux `caseStudy.paymentFlow`).
-  - `thesis.js`: thesis docs (architecture flow, facts, 7 rules, data model, diagram list).
+  - `thesis.js`: thesis tech doc (problem, architecture lifelines/flow, facts + formulas, class constants, 7 rules, internal design notes, data model). Follows the code (StockAnalysisService).
   - `modules.js`: 15 rack modules (categories incl. `tooling`) with honest `projects` / `trainings` sources (kept in sync with `projects[].modules`).
   - `trainings.js`, `education.js`.
 - Shape rules: translated field = `{ en, id }` read with `tr(field, lang)`; no functions in data (templates like `"{n} courses"` + `format()`); dates are ISO, shown with `formatMonth()` / `formatPeriod()`; status is a fixed code (`live` / `thesis` / `planned`) with labels in `copy.*.work.status`. Helpers in `lib/i18n.js`.
-- Validation: `npm run check:content` (`scripts/check-content.mjs`) runs automatically as `prebuild` and fails the build on: empty `en`/`id`, en/id copy key mismatch, duplicate slot/slug, live-case slot without a complete bilingual `caseStudy` (context, problem, status, security, lifelines, flow with label + detail and valid lifeline refs), `livePreview.url` not https when enabled, published live slot without an https `liveUrl`, published slot with status `planned`, `repoUrl` not https, unknown or one-sided module ↔ project/training references, "Duitku" anywhere in `data/`, thesis rules ≠ 7 or not ordered 1–7, functions in data, non-ISO dates.
+- Validation: `npm run check:content` (`scripts/check-content.mjs`) runs automatically as `prebuild` and fails the build on: empty `en`/`id`, en/id copy key mismatch, duplicate slot/slug, live-case slot without a complete bilingual `caseStudy` (context, problem, status, security, lifelines, flow with label + detail and valid lifeline refs), `livePreview.url` not https when enabled, published live slot without an https `liveUrl`, published slot with status `planned`, `repoUrl` not https, unknown or one-sided module ↔ project/training references, "Duitku" anywhere in `data/`, thesis rules ≠ 7 or not in StockAnalysisService order (or missing condition/recommendation/message), thesis tech doc incomplete (problem, facts, architecture lifelines/flow), functions in data, non-ISO dates.
 
 ## Locked design decisions
 - **Dark only.** Background `#0B0D10`, accent `#10B981`. No light mode, no theme toggle.
@@ -55,7 +58,7 @@
 
 ## Page structure (4 chapters)
 - 01 Intro & Telemetry
-- 02 Work — Slot #01 NeverBux (live preview + case study modal), Slots #02–#04 Creative Coding (live preview; hidden in production while `published: false`), Slot #05 thesis = ONE simple card (official title, "Thesis · Grade A · 2026", 2–3 sentence summary, the 7 stock statuses as chips in implementation order, stack chips). No formulas, no diagrams, no link to another page.
+- 02 Work — Slot #01 NeverBux (live preview + case study modal), Slots #02–#04 Creative Coding ("In development" cards while `published: false`; live preview once published), Slot #05 thesis = compact card (official title, "Thesis · Grade A · 2026", one sentence, "Read technical doc" button) + technical doc modal `#case-thesis` (Phase 6).
 - 03 Stack & Training
 - 04 Contact
 
@@ -63,7 +66,8 @@
 - `/` = single page with Chapters 01–04, anchors `#intro`, `#work`, `#stack`, `#contact`. Slots have their slug as id (`#neverbux`, `#planet-cellular`).
 - NeverBux case study = modal on `/`. **`/#case-neverbux` opens it** after hydration (scrolls the slot into place behind it). **`/#neverbux` only scrolls to the slot** and never opens the modal.
 - Back button (Phase 5b): opening with the button → `history.pushState(#case-neverbux)`; Close/Esc on that entry → `history.back()` (the `popstate` handler closes the dialog). Opened by a deep link (or the redirect) → Close/Esc → `history.replaceState(#neverbux)` so the visitor never leaves the site. `popstate`/`hashchange` to any other hash closes the modal; Forward to `#case-neverbux` reopens it. Scroll position is restored exactly and focus returns to the trigger.
-- **No `/work/planet-cellular` page.** The thesis is only the slot #05 card. `data/thesis.js` stays complete (the card uses part of it).
+- Thesis technical doc = modal on `/` (Phase 6): **`/#case-thesis` opens it**, `/#planet-cellular` only scrolls; same Back-button rules as the NeverBux modal (Close on a deep link → `replaceState(#planet-cellular)`).
+- **No `/work/planet-cellular` page.**
 - Legacy routes redirect via `next.config.mjs` (307 until Phase 9, then permanent):
   - `/about` → `/#stack`
   - `/contact` → `/#contact`
@@ -76,7 +80,8 @@
 - Phase 1: update `next` to the latest 15.x patch, run `npm audit`, report results. Never run `npm audit fix --force`.
 
 ## Pending (needs Leon)
-- [ ] Ledger Stream: create the GitHub repo `Leon-Trueman/ledger-stream` + push (no `gh` CLI here), deploy to Vercel, then publish slot #02 with the URL.
+- [ ] `/projects/planet-cellular` still redirects to `/#work`; could point to `/#case-thesis` (like the NeverBux redirect) if Leon wants.
+- [ ] Thesis repo `web-celullar-new`: `AIStockMonitoringService.php` is unused (dead code) and `RunAIAnalysis` is not queued; the thesis appendix (L-10/L-11) describes them differently. Leon decides whether to clean up the repo; the portfolio documents what runs.
 - [ ] Izin klien untuk embed NeverBux: belum dikonfirmasi Leon. Kalau tidak diizinkan, set `livePreview.enabled: false` di `data/projects.js`.
 
 ## Content facts (do not change without Leon's permission)
@@ -90,12 +95,10 @@
   - Diagram (Phase 5, decided by Leon): 3 lifelines — Browser, Laravel Server, Midtrans — and 7 steps: 1 Browser→Server checkout/create order · 2 Server→Midtrans create transaction (Snap API) · 3 Midtrans→Server `snap_token` · 4 Server→Browser `snap_token` · 5 Browser→Midtrans `snap.pay(token)`, pay with QRIS · 6 Midtrans→Server HTTP Notification (webhook, accent) · 7 Server self: verify `signature_key`, idempotent status update. Data: `projects.neverbux.caseStudy.lifelines` / `.flow`.
   - Case study security points: Server Key only on the server; `signature_key` verification; idempotent `transaction_status` handling; order status changes only from a verified notification, never from a browser redirect. Status: EN "Midtrans Production Approved & Live" / ID "Midtrans Production sudah disetujui & aktif".
 - Official thesis title: "Penerapan Rule-Based Expert System pada Sistem Informasi Penjualan dan Stok Barang Berbasis Web di Planet Cellular" (Universitas Gunadarma, 2026, grade A).
-- Rule engine class name in all docs and diagrams: `AIStockMonitoringService`.
-- **The portfolio documents the IMPLEMENTATION** (`AIStockMonitoringService` code, thesis appendix L-10/L-11). Table 3.1 in the manuscript differs; the differences are kept in `thesis.designNotes` (data/thesis.js).
-- Thesis flow: event `TransactionCreated` → listener `RunAIAnalysis` (`ShouldQueue`) → `AIStockMonitoringService::analyzeProduct()` per product (`analyzeAll()` for all products; the listener in the appendix calls `analyzeProductStock()`) → updates `products.last_sold_at`, `total_sold`, `ai_status`, `ai_message`, and logs to `ai_logs` (`event_type = STOCK_ANALYSIS`). `resolveStatus()` evaluates rules in priority order and stops at the first match.
-- Facts: `stok`; `product_age_days` = `created_at` → now; `total_sold` = SUM(`transaction_details.qty`); `last_sold_at` = latest `transactions.tanggal`; `sales_last_30_days` = SUM(`qty`) in the last 30 days; `avg_daily_sales` = `sales_last_30_days / 30`; `days_until_out_of_stock` = `ceil(stok / avg_daily_sales)` (null if no sales).
-- 7 rules, implementation order: 1 OUT_OF_STOCK (`stok === 0`) → 2 NEW_PRODUCT (`product_age_days < 30`) → 3 DEAD_STOCK (`total_sold === 0 && product_age_days > 60`) → 4 SLOW_MOVING (`last_sold_at` exists and > 30 days ago) → 5 FAST_SELLING (`sales_last_30_days >= 20`) → 6 LOW_STOCK (`stok > 0 && days_until_out_of_stock < 7`) → 7 NORMAL. The validator enforces this order.
-- Table 3.1 (design) differs: Low Stock before Fast Selling; New Product also requires "never sold"; Low Stock also has a ≤ 10 units threshold.
+- **The portfolio documents the code that RUNS** (Leon's decision, Phase 6), verified in `github.com/Leon-Trueman/web-celullar-new` (main): the rule engine is `StockAnalysisService` (`app/Services/StockAnalysisService.php`). `AIStockMonitoringService` exists in the repo but nothing calls it; it is not shown on the web.
+- Thesis flow (from the code): `TransactionController::store()` saves the sale in `DB::transaction()` (`lockForUpdate`, stock check, `stok` decrement) → `event(new TransactionCreated)` (also `ShouldBroadcast` on private channel `owner-dashboard`) → listener `RunAIAnalysis` (**not** `ShouldQueue`; runs in the request; `.env.example` has `QUEUE_CONNECTION=sync`) → `StockAnalysisService::analyze()` for each product in that transaction → saves `last_sold_at`, `total_sold`, `ai_status`, `ai_message` (`saveQuietly`) → `logAnalysis()` inserts `ai_logs` (`product_id`, `status_ai`, `recommendation`, `description`; there is NO `event_type` column) → if status ≠ normal: `AIAnalysisCompleted` → `SendOwnerNotification` notifies owners. Admin/owner AI pages call `analyzeAll()`.
+- Facts (`buildContext()`): `stok`; `product_age_days` = `created_at` → now (0 if empty); `total_sold` = SUM(`transaction_details.qty`); `last_sold_at` = latest `transactions.tanggal`; `sales_last_30_days` = SUM(`qty`) with `tanggal >= now − 30 days`; `avg_daily_sales` = `sales_last_30_days / 30`; `days_until_out_of_stock` = `max(1, ceil(stok / avg_daily_sales))` (null without sales or stock). Constants: NEW_PRODUCT_DAYS 30, DEAD_STOCK_DAYS 60, SLOW_MOVING_DAYS 30, LOW_STOCK_THRESHOLD 10, LOW_STOCK_PREDICTION_DAYS 7, FAST_SELLING_MIN_SALES 20.
+- 7 rules, `resolveStatus()` order, first match: 1 OUT_OF_STOCK (`stok <= 0`) → 2 NEW_PRODUCT (`product_age_days < 30 && total_sold === 0`) → 3 DEAD_STOCK (`total_sold === 0 && product_age_days > 60`) → 4 SLOW_MOVING (never sold, or last sale > 30 days ago) → 5 LOW_STOCK (`stok <= 10 || days_until_out_of_stock < 7`) → 6 FAST_SELLING (`sales_last_30_days >= 20`) → 7 NORMAL. Same as Table 3.1 of the manuscript. The validator enforces this order.
 
 ## UX & interaction spec
 Adapt only the interaction patterns to the Dark Swiss Grid / Financial Telemetry theme. Do not copy the reference visuals (no white theme, no LEGO/toy style). All visible text comes from `data/` in EN and ID.
@@ -142,8 +145,9 @@ Adapt only the interaction patterns to the Dark Swiss Grid / Financial Telemetry
 - [x] 3B — Architecture Server Rack + GitHub Telemetry (Chapter 03) + top bar EN | ID toggle
 - [x] 4 — Live Preview (NeverBux click-to-load iframe, frame-check route)
 - [x] 5 — NeverBux case study (modal, Snap sequence diagram, deep link `#case-neverbux`; 5b: Back button, redirect to the modal, copy fixes)
-- [ ] 7 — Creative Coding (#03 Swiss Grid Poster Engine → #02 Ledger Stream → #04 Signal Lab, separate repos)
-  - [x] 7.1 / 7.1b — Swiss Grid Poster Engine: repo `Leon-Trueman/swiss-grid-poster` (MIT; Vite + vanilla JS + SVG; `vercel.json` CSP `frame-ancestors 'self' https://leon-trueman.vercel.app http://localhost:3000`), live at https://swiss-grid-poster-one.vercel.app. Slot #03 published (status live, live preview enabled, modules `javascript`, `svg`, `vite`, `git-github`). Publish recipe for other slots: set `liveUrl` + `livePreview.url` (https), `published: true`, `status: "live"`, `livePreview.enabled: true`.
-  - [x] 7.2 — Ledger Stream: repo `C:Projectsledger-stream` (MIT; Vite + vanilla JS + SVG sparklines; same `vercel.json` CSP). Simulated double-entry feed: label "SIMULATED DATA" always visible, generic accounts only (no banks/merchants/currency), seeded + deterministic, integer minor units, every entry balanced (`npm test`). Slot #02 filled (period 2026-11, modules `javascript`, `svg`, `vite`, `git-github`, `repoUrl`), `published: false` until the Vercel URL exists.
+- [x] 6 — Thesis technical doc (`#case-thesis`, verified against the thesis code) + slots #02–#04 as "In development" cards
+- [ ] 7 — Creative Coding, separate repos. **New concept (Phase 6): three interactive full-viewport (100vh) pieces with no form inputs**: #02 Ledger Stream — Midtrans webhook & idempotency simulation; #03 System Architecture Flow; #04 Signal Lab — Web Audio / shader. All three `published: false`, no modules yet (add real modules on both sides when publishing).
+  - Replaced: Swiss Grid Poster Engine (7.1/7.1b) — repo `Leon-Trueman/swiss-grid-poster` and https://swiss-grid-poster-one.vercel.app stay online, but the slot was removed from the portfolio (slot #03 is now System Architecture Flow). Its modules `javascript` / `svg` / `vite` were removed from the rack (no source left).
+  - On hold: Ledger Stream v1 (7.2, simulated double-entry feed), repo `Leon-Trueman/ledger-stream` (pushed). Not shown on the web; slot #02 is the new webhook/idempotency concept.
 - [ ] 8 — Motion (incl. System Boot Preloader)
 - [ ] 9 — QA & release

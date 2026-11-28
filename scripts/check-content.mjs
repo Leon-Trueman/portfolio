@@ -135,13 +135,31 @@ for (const t of trainings) { if (!t.date) fail(`trainings[${t.id}]: missing date
 checkDate(education.graduated, "education.graduated");
 checkDate(site.availableFrom, "site.availableFrom");
 
-// 6. Thesis: exactly 7 rules, priorities 1..7 in order, codes in resolveStatus() order (implementation).
-const RULE_ORDER = ["OUT_OF_STOCK", "NEW_PRODUCT", "DEAD_STOCK", "SLOW_MOVING", "FAST_SELLING", "LOW_STOCK", "NORMAL"];
+// 6. Thesis: exactly 7 rules, priorities 1..7 in order, codes in StockAnalysisService::resolveStatus() order (the code that runs).
+const RULE_ORDER = ["OUT_OF_STOCK", "NEW_PRODUCT", "DEAD_STOCK", "SLOW_MOVING", "LOW_STOCK", "FAST_SELLING", "NORMAL"];
 const codes = thesis.rules.map((r) => r.code);
 if (codes.join() !== RULE_ORDER.join()) fail(`thesis.rules: code order is ${codes.join(" → ")}, expected ${RULE_ORDER.join(" → ")}`);
 if (thesis.rules.length !== 7) fail(`thesis.rules: expected 7 rules, found ${thesis.rules.length}`);
 thesis.rules.forEach((r, i) => r.priority !== i + 1 && fail(`thesis.rules[${i}]: priority ${r.priority}, expected ${i + 1}`));
 if (new Set(thesis.rules.map((r) => r.code)).size !== thesis.rules.length) fail("thesis.rules: duplicate code");
+thesis.rules.forEach((r) => {
+  for (const key of ["condition", "recommendation", "message"]) if (!bothLangs(r[key])) fail(`thesis.rules[${r.code}].${key} must have en and id`);
+  if (isEmpty(r.label) || isEmpty(r.expression)) fail(`thesis.rules[${r.code}]: label and expression are required`);
+});
+// 6b. Thesis tech doc: problem, facts and the architecture diagram (lifelines + steps that reference them).
+if (!bothLangs(thesis.problem)) fail("thesis.problem must have en and id");
+if (!thesis.facts?.length) fail("thesis.facts is empty");
+thesis.facts?.forEach((x) => (isEmpty(x.formula) || !bothLangs(x.label)) && fail(`thesis.facts[${x.id}]: formula and label (en/id) are required`));
+{
+  const ids = new Set((thesis.architecture?.lifelines || []).map((l) => l.id));
+  if (ids.size < 2) fail("thesis.architecture.lifelines: need at least 2");
+  (thesis.architecture?.flow || []).forEach((st, i) => {
+    if (st.step !== i + 1) fail(`thesis.architecture.flow[${i}]: step ${st.step}, expected ${i + 1}`);
+    if (!ids.has(st.from) || !ids.has(st.to)) fail(`thesis.architecture.flow[${i}]: unknown lifeline "${st.from}" → "${st.to}"`);
+    if (!bothLangs(st.label) || !bothLangs(st.detail)) fail(`thesis.architecture.flow[${i}]: label and detail must have en and id`);
+  });
+  if (!thesis.architecture?.flow?.length) fail("thesis.architecture.flow is empty");
+}
 
 // 7. The word "Duitku" must not appear anywhere in data/.
 function filesIn(dir) {

@@ -6,11 +6,10 @@ import Chapter from "../layout/Chapter";
 import StatusDot from "../ui/StatusDot";
 import LivePreview from "./LivePreview";
 import CaseStudyModal from "./CaseStudyModal";
+import ThesisDocModal from "./ThesisDocModal";
 import { ExternalIcon } from "../Icons";
 import { btn, chip, monoLabel } from "../ui/styles";
 
-// Unpublished slots are visible in development only.
-const showAll = process.env.NODE_ENV !== "production";
 const statusTone = { live: "accent", thesis: "muted", planned: "muted" };
 
 function SlotMeta({ p }) {
@@ -91,6 +90,7 @@ function LiveSlot({ p }) {
   );
 }
 
+// Slot #05: compact card; the details live in the technical doc modal (#case-thesis).
 function ThesisCard({ p }) {
   const { t, lang } = useLang();
   return (
@@ -98,28 +98,28 @@ function ThesisCard({ p }) {
       <p className={monoLabel}>{format(t.work.thesisMeta, { grade: thesis.grade, year: thesis.year })}</p>
       <h3 lang="id" className="mt-3 max-w-[48rem] text-2xl font-bold text-balance">{thesis.officialTitle}</h3>
       <p className="mt-3 max-w-[42rem] text-muted">{tr(p.summary, lang)}</p>
-      <h4 className={`${monoLabel} mt-6 mb-2`}>{t.work.stockStatuses}</h4>
-      <Chips items={thesis.rules.map((r) => tr(r.status, lang))} label={t.work.stockStatuses} />
-      <h4 className={`${monoLabel} mt-5 mb-2`}>{t.work.stackLabel}</h4>
-      <Chips items={thesis.stack} label={t.work.stackLabel} />
+      <div className="mt-5">
+        <ThesisDocModal project={p} />
+      </div>
     </>
   );
 }
 
-function PlannedSlot({ p }) {
+// Unpublished slot: "In development" card. No preview, no links, no feature claims.
+function DevSlot({ p }) {
   const { lang } = useLang();
   return (
-    <>
-      <h3 className="text-2xl font-bold text-muted">{tr(p.title, lang)}</h3>
-      <p className="mt-3 max-w-[42rem] text-muted">{tr(p.summary, lang)}</p>
-    </>
+    <div className="rounded-lg border border-dashed border-line-strong p-5">
+      <h3 className="text-2xl font-bold">{tr(p.title, lang)}</h3>
+      <p className="mt-2 max-w-[42rem] text-muted">{tr(p.summary, lang)}</p>
+    </div>
   );
 }
 
 export default function WorkChapter() {
   const { t } = useLang();
   const chapter = t.chapters.find((c) => c.id === "work");
-  const slots = [...projects].sort((a, b) => a.slot - b.slot).filter((p) => p.published || showAll);
+  const slots = [...projects].sort((a, b) => a.slot - b.slot);
 
   return (
     <Chapter id={chapter.id} number={chapter.number} title={chapter.title}>
@@ -135,7 +135,7 @@ export default function WorkChapter() {
             </div>
             <article className="col-span-4 min-w-0 md:col-span-6 lg:col-span-9">
               {p.published === false ? (
-                <PlannedSlot p={p} />
+                <DevSlot p={p} />
               ) : p.kind === "live-case" ? (
                 <LiveCase p={p} />
               ) : p.kind === "doc" ? (

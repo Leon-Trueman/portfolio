@@ -1,5 +1,5 @@
 // Chapter 02 Work slots. `kind`: "live-case" (live preview + case study modal), "live" (live preview),
-// "doc" (documentation page, no live preview). Entries with `published: false` are hidden in production.
+// "doc" (documentation page, no live preview). Entries with `published: false` are shown as an "In development" card (no preview, no links).
 // `status` is a fixed code ("live" | "thesis" | "planned"); its label comes from copy (`work.status`).
 
 export const projects = [
@@ -138,53 +138,60 @@ export const projects = [
     slot: 2,
     slug: "ledger-stream",
     kind: "live",
-    // To publish once deployed on Vercel: set liveUrl + livePreview.url to the https deploy URL,
-    // then published: true, status: "live", livePreview.enabled: true (the validator checks the rest).
+    // In development: shown as an "In development" card (no preview, no links, no feature claims).
+    // To publish: set liveUrl + livePreview.url (https), published: true, status: "live",
+    // livePreview.enabled: true, and add the real modules (both sides, see modules.js).
     published: false,
     status: "planned",
-    period: { start: "2026-11", end: null },
+    period: null,
     liveUrl: null,
-    repoUrl: "https://github.com/Leon-Trueman/ledger-stream",
+    repoUrl: null,
     livePreview: { enabled: false, url: null },
-    modules: ["javascript", "svg", "vite", "git-github"],
+    modules: [],
     title: { en: "Ledger Stream", id: "Ledger Stream" },
     summary: {
-      en: "A live telemetry feed of simulated double-entry ledger entries: seeded and deterministic, every entry balanced, with account balances, sparklines and a trial balance check.",
-      id: "Feed telemetry langsung berisi entri ledger double-entry yang disimulasikan: ber-seed dan deterministik, setiap entri seimbang, lengkap dengan saldo akun, sparkline, dan pengecekan neraca saldo.",
+      en: "Simulation of Midtrans webhooks and idempotent processing.",
+      id: "Simulasi webhook dan idempotensi Midtrans.",
     },
   },
   {
     slot: 3,
-    slug: "swiss-grid-poster",
+    slug: "system-architecture-flow",
     kind: "live",
-    published: true,
-    status: "live",
-    period: { start: "2026-11", end: null },
-    liveUrl: "https://swiss-grid-poster-one.vercel.app",
-    repoUrl: "https://github.com/Leon-Trueman/swiss-grid-poster",
-    // Embeddable: the app sends CSP frame-ancestors for the portfolio origin (vercel.json in its repo).
-    livePreview: { enabled: true, url: "https://swiss-grid-poster-one.vercel.app" },
-    modules: ["javascript", "svg", "vite", "git-github"],
-    title: { en: "Swiss Grid Poster Engine", id: "Swiss Grid Poster Engine" },
+    // In development: shown as an "In development" card (no preview, no links, no feature claims).
+    // To publish: set liveUrl + livePreview.url (https), published: true, status: "live",
+    // livePreview.enabled: true, and add the real modules (both sides, see modules.js).
+    published: false,
+    status: "planned",
+    period: null,
+    liveUrl: null,
+    repoUrl: null,
+    livePreview: { enabled: false, url: null },
+    modules: [],
+    title: { en: "System Architecture Flow", id: "System Architecture Flow" },
     summary: {
-      en: "A browser tool that composes Swiss-style typographic posters on a strict column and baseline grid, with a seeded Randomize and SVG/PNG export.",
-      id: "Alat berbasis browser yang menyusun poster tipografi bergaya Swiss di atas grid kolom dan baseline yang ketat, dengan Randomize berbasis seed serta ekspor SVG/PNG.",
+      en: "An interactive flow of a system architecture.",
+      id: "Alur arsitektur sistem yang interaktif.",
     },
   },
   {
     slot: 4,
     slug: "signal-lab",
     kind: "live",
+    // In development: shown as an "In development" card (no preview, no links, no feature claims).
+    // To publish: set liveUrl + livePreview.url (https), published: true, status: "live",
+    // livePreview.enabled: true, and add the real modules (both sides, see modules.js).
     published: false,
     status: "planned",
     period: null,
     liveUrl: null,
+    repoUrl: null,
     livePreview: { enabled: false, url: null },
     modules: [],
     title: { en: "Signal Lab", id: "Signal Lab" },
     summary: {
-      en: "An interactive lab for drawing and exploring signals in the browser.",
-      id: "Lab interaktif untuk menggambar dan menjelajahi sinyal di browser.",
+      en: "Experiments with Web Audio and shaders.",
+      id: "Eksperimen dengan Web Audio dan shader.",
     },
   },
   {
@@ -198,8 +205,8 @@ export const projects = [
     modules: ["laravel", "php", "blade", "mysql", "uml-rbes", "sdlc-waterfall", "blackbox-uat"],
     title: { en: "Planet Cellular sales & stock system", id: "Sistem penjualan & stok Planet Cellular" },
     summary: {
-      en: "Thesis project: a Laravel system that replaced manual sales and stock records at a phone store. After every sale, a queued rule-based expert system checks each product and saves a stock status with a recommendation for the owner.",
-      id: "Proyek skripsi: sistem Laravel yang menggantikan pencatatan penjualan dan stok manual di toko ponsel. Setiap kali ada penjualan, rule-based expert system yang berjalan di antrean memeriksa setiap produk dan menyimpan status stok beserta rekomendasi untuk pemilik.",
+      en: "A Laravel sales and stock system for a phone store where, after every sale, a rule-based expert system gives each sold product a stock status and a recommendation for the owner.",
+      id: "Sistem penjualan dan stok berbasis Laravel untuk toko ponsel; setelah setiap penjualan, rule-based expert system memberi setiap produk yang terjual status stok dan rekomendasi untuk pemilik.",
     },
     role: { en: "Thesis, Universitas Gunadarma (Grade A)", id: "Skripsi, Universitas Gunadarma (nilai A)" },
   },

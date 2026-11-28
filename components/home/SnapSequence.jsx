@@ -11,12 +11,15 @@ const TOP = 96;
 const GAP = 54;
 const HEAD = 9;
 
-export default function SnapSequence({ lifelines, flow, idPrefix = "snap" }) {
+// Text for <title>/<desc>/steps heading defaults to the NeverBux case study copy; other diagrams pass their own.
+export default function SnapSequence({ lifelines, flow, idPrefix = "snap", title, desc, stepsLabel }) {
   const { t, lang } = useLang();
   const cm = t.caseModal;
+  const text = { title: title ?? cm.diagramTitle, desc: desc ?? cm.diagramDesc, steps: stepsLabel ?? cm.stepsLabel };
   const [active, setActive] = useState(null);
   const xs = Object.fromEntries(lifelines.map((l, i) => [l.id, ((i + 0.5) * W) / lifelines.length]));
   const H = TOP + (flow.length - 1) * GAP + 72;
+  const boxW = Math.min(180, W / lifelines.length - 12);
   const titleId = `${idPrefix}-title`;
   const descId = `${idPrefix}-desc`;
 
@@ -30,14 +33,14 @@ export default function SnapSequence({ lifelines, flow, idPrefix = "snap" }) {
           className="block w-full font-mono"
           style={{ minWidth: 640 }}
         >
-          <title id={titleId}>{cm.diagramTitle}</title>
-          <desc id={descId}>{cm.diagramDesc}</desc>
+          <title id={titleId}>{text.title}</title>
+          <desc id={descId}>{text.desc}</desc>
 
           {/* Lifelines */}
           {lifelines.map((l) => (
             <g key={l.id}>
               <line x1={xs[l.id]} x2={xs[l.id]} y1={52} y2={H - 8} strokeDasharray="4 5" className="stroke-line-strong" />
-              <rect x={xs[l.id] - 90} y={12} width={180} height={40} rx={6} className="fill-surface-2 stroke-line-strong" />
+              <rect x={xs[l.id] - boxW / 2} y={12} width={boxW} height={40} rx={6} className="fill-surface-2 stroke-line-strong" />
               <text x={xs[l.id]} y={37} textAnchor="middle" fontSize={13} className="fill-text">
                 {tr(l.label, lang)}
               </text>
@@ -95,7 +98,7 @@ export default function SnapSequence({ lifelines, flow, idPrefix = "snap" }) {
         </svg>
       </div>
 
-      <h4 className={`${monoLabel} mt-5`}>{cm.stepsLabel}</h4>
+      <h4 className={`${monoLabel} mt-5`}>{text.steps}</h4>
       <ol className="mt-2 divide-y divide-line border-y border-line">
         {flow.map((s) => (
           <li
