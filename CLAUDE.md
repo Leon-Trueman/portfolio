@@ -76,6 +76,7 @@
 - Phase 1: update `next` to the latest 15.x patch, run `npm audit`, report results. Never run `npm audit fix --force`.
 
 ## Pending (needs Leon)
+- [ ] Ledger Stream: create the GitHub repo `Leon-Trueman/ledger-stream` + push (no `gh` CLI here), deploy to Vercel, then publish slot #02 with the URL.
 - [ ] Izin klien untuk embed NeverBux: belum dikonfirmasi Leon. Kalau tidak diizinkan, set `livePreview.enabled: false` di `data/projects.js`.
 
 ## Content facts (do not change without Leon's permission)
@@ -143,5 +144,6 @@ Adapt only the interaction patterns to the Dark Swiss Grid / Financial Telemetry
 - [x] 5 — NeverBux case study (modal, Snap sequence diagram, deep link `#case-neverbux`; 5b: Back button, redirect to the modal, copy fixes)
 - [ ] 7 — Creative Coding (#03 Swiss Grid Poster Engine → #02 Ledger Stream → #04 Signal Lab, separate repos)
   - [x] 7.1 / 7.1b — Swiss Grid Poster Engine: repo `Leon-Trueman/swiss-grid-poster` (MIT; Vite + vanilla JS + SVG; `vercel.json` CSP `frame-ancestors 'self' https://leon-trueman.vercel.app http://localhost:3000`), live at https://swiss-grid-poster-one.vercel.app. Slot #03 published (status live, live preview enabled, modules `javascript`, `svg`, `vite`, `git-github`). Publish recipe for other slots: set `liveUrl` + `livePreview.url` (https), `published: true`, `status: "live"`, `livePreview.enabled: true`.
+  - [x] 7.2 — Ledger Stream: repo `C:Projectsledger-stream` (MIT; Vite + vanilla JS + SVG sparklines; same `vercel.json` CSP). Simulated double-entry feed: label "SIMULATED DATA" always visible, generic accounts only (no banks/merchants/currency), seeded + deterministic, integer minor units, every entry balanced (`npm test`). Slot #02 filled (period 2026-11, modules `javascript`, `svg`, `vite`, `git-github`, `repoUrl`), `published: false` until the Vercel URL exists.
 - [ ] 8 — Motion (incl. System Boot Preloader)
 - [ ] 9 — QA & release

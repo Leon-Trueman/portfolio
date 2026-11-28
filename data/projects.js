@@ -138,16 +138,19 @@ export const projects = [
     slot: 2,
     slug: "ledger-stream",
     kind: "live",
+    // To publish once deployed on Vercel: set liveUrl + livePreview.url to the https deploy URL,
+    // then published: true, status: "live", livePreview.enabled: true (the validator checks the rest).
     published: false,
     status: "planned",
-    period: null,
+    period: { start: "2026-11", end: null },
     liveUrl: null,
+    repoUrl: "https://github.com/Leon-Trueman/ledger-stream",
     livePreview: { enabled: false, url: null },
-    modules: [],
+    modules: ["javascript", "svg", "vite", "git-github"],
     title: { en: "Ledger Stream", id: "Ledger Stream" },
     summary: {
-      en: "A creative coding piece that renders a live stream of ledger entries as a telemetry feed.",
-      id: "Karya creative coding yang menampilkan aliran entri ledger secara langsung sebagai feed telemetry.",
+      en: "A live telemetry feed of simulated double-entry ledger entries: seeded and deterministic, every entry balanced, with account balances, sparklines and a trial balance check.",
+      id: "Feed telemetry langsung berisi entri ledger double-entry yang disimulasikan: ber-seed dan deterministik, setiap entri seimbang, lengkap dengan saldo akun, sparkline, dan pengecekan neraca saldo.",
     },
   },
   {
