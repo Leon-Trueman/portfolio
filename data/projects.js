@@ -136,22 +136,21 @@ export const projects = [
   },
   {
     slot: 2,
-    slug: "ledger-stream",
+    slug: "mission-menu",
     kind: "live",
-    // In development: shown as an "In development" card (no preview, no links, no feature claims).
-    // To publish: set liveUrl + livePreview.url (https), published: true, status: "live",
-    // livePreview.enabled: true, and add the real modules (both sides, see modules.js).
-    published: false,
-    status: "planned",
-    period: null,
-    liveUrl: null,
-    repoUrl: null,
-    livePreview: { enabled: false, url: null },
-    modules: [],
-    title: { en: "Ledger Stream", id: "Ledger Stream" },
+    published: true,
+    status: "live",
+    period: { start: "2026-11", end: null },
+    liveUrl: "https://mission-menu.vercel.app",
+    repoUrl: "https://github.com/Leon-Trueman/mission-menu",
+    // Embeddable: the app sends CSP frame-ancestors for the portfolio origin (vercel.json in its repo).
+    livePreview: { enabled: true, url: "https://mission-menu.vercel.app" },
+    // Only what the mission-menu repo really uses (package.json + Web Audio in src/lib/sfx.ts).
+    modules: ["react", "typescript", "tailwind", "web-audio", "vite", "git-github"],
+    title: { en: "Mission Menu", id: "Mission Menu" },
     summary: {
-      en: "Simulation of Midtrans webhooks and idempotent processing.",
-      id: "Simulasi webhook dan idempotensi Midtrans.",
+      en: "Interactive portfolio styled like a video game menu (Missions, Skills, About, Comms) with keyboard controls, slash-wipe transitions, and synthesized UI sounds. Built on FerrelHD/Persona's base code with permission; the design, content, and audio were fully replaced.",
+      id: "Portfolio interaktif bergaya menu video game (Missions, Skills, About, Comms) dengan kontrol keyboard, transisi slash wipe, dan suara UI hasil sintesis. Dibangun dari base code FerrelHD/Persona dengan izin; desain, konten, dan audio diganti total.",
     },
   },
   {

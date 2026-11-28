@@ -40,7 +40,7 @@
   - `copy/en.js` + `copy/id.js`: all UI labels; keys must be identical.
   - `projects.js`: Work slots 1–5 (`kind`, `published`, `status` code, ISO `period`, `liveUrl`, `livePreview: { enabled, url }` (url must be https when enabled; doc slots have none), `modules`, NeverBux `caseStudy.paymentFlow`).
   - `thesis.js`: thesis tech doc (problem, architecture lifelines/flow, facts + formulas, class constants, 7 rules, internal design notes, data model). Follows the code (StockAnalysisService).
-  - `modules.js`: 15 rack modules (categories incl. `tooling`) with honest `projects` / `trainings` sources (kept in sync with `projects[].modules`).
+  - `modules.js`: 20 rack modules (categories incl. `tooling`) with honest `projects` / `trainings` sources (kept in sync with `projects[].modules`).
   - `trainings.js`, `education.js`.
 - Shape rules: translated field = `{ en, id }` read with `tr(field, lang)`; no functions in data (templates like `"{n} courses"` + `format()`); dates are ISO, shown with `formatMonth()` / `formatPeriod()`; status is a fixed code (`live` / `thesis` / `planned`) with labels in `copy.*.work.status`. Helpers in `lib/i18n.js`.
 - Validation: `npm run check:content` (`scripts/check-content.mjs`) runs automatically as `prebuild` and fails the build on: empty `en`/`id`, en/id copy key mismatch, duplicate slot/slug, live-case slot without a complete bilingual `caseStudy` (context, problem, status, security, lifelines, flow with label + detail and valid lifeline refs), `livePreview.url` not https when enabled, published live slot without an https `liveUrl`, published slot with status `planned`, `repoUrl` not https, unknown or one-sided module ↔ project/training references, "Duitku" anywhere in `data/`, thesis rules ≠ 7 or not in StockAnalysisService order (or missing condition/recommendation/message), thesis tech doc incomplete (problem, facts, architecture lifelines/flow), functions in data, non-ISO dates.
@@ -58,7 +58,7 @@
 
 ## Page structure (4 chapters)
 - 01 Intro & Telemetry
-- 02 Work — Slot #01 NeverBux (live preview + case study modal), Slots #02–#04 Creative Coding ("In development" cards while `published: false`; live preview once published), Slot #05 thesis = compact card (official title, "Thesis · Grade A · 2026", one sentence, "Read technical doc" button) + technical doc modal `#case-thesis` (Phase 6).
+- 02 Work — Slot #01 NeverBux (live preview + case study modal), Slot #02 Mission Menu (live preview + source link), Slots #03–#04 Creative Coding ("In development" cards while `published: false`; live preview once published), Slot #05 thesis = compact card (official title, "Thesis · Grade A · 2026", one sentence, "Read technical doc" button) + technical doc modal `#case-thesis` (Phase 6).
 - 03 Stack & Training
 - 04 Contact
 
@@ -146,8 +146,9 @@ Adapt only the interaction patterns to the Dark Swiss Grid / Financial Telemetry
 - [x] 4 — Live Preview (NeverBux click-to-load iframe, frame-check route)
 - [x] 5 — NeverBux case study (modal, Snap sequence diagram, deep link `#case-neverbux`; 5b: Back button, redirect to the modal, copy fixes)
 - [x] 6 — Thesis technical doc (`#case-thesis`, verified against the thesis code) + slots #02–#04 as "In development" cards
-- [ ] 7 — Creative Coding, separate repos. **New concept (Phase 6): three interactive full-viewport (100vh) pieces with no form inputs**: #02 Ledger Stream — Midtrans webhook & idempotency simulation; #03 System Architecture Flow; #04 Signal Lab — Web Audio / shader. All three `published: false`, no modules yet (add real modules on both sides when publishing).
-  - Replaced: Swiss Grid Poster Engine (7.1/7.1b) — repo `Leon-Trueman/swiss-grid-poster` and https://swiss-grid-poster-one.vercel.app stay online, but the slot was removed from the portfolio (slot #03 is now System Architecture Flow). Its modules `javascript` / `svg` / `vite` were removed from the rack (no source left).
-  - On hold: Ledger Stream v1 (7.2, simulated double-entry feed), repo `Leon-Trueman/ledger-stream` (pushed). Not shown on the web; slot #02 is the new webhook/idempotency concept.
+- [ ] 7 — Creative Coding, separate repos. Interactive full-viewport (100vh) pieces with no form inputs: #02 Mission Menu (live); #03 System Architecture Flow; #04 Signal Lab — Web Audio / shader. #03 and #04 are `published: false`, no modules yet (add real modules on both sides when publishing).
+  - **Slot #02 = Mission Menu (live, 2026-11):** game-menu style interactive portfolio (Missions, Skills, About, Comms), https://mission-menu.vercel.app, repo `Leon-Trueman/mission-menu` (Vite + React 18 + TypeScript + Tailwind 3, synthesized Web Audio sounds). Built on FerrelHD/Persona base code **with the owner's permission**; all third-party assets (art, video, audio, commercial fonts, names) removed and absent from git history; design, content, and audio fully replaced. No license set (base code by FerrelHD). Modules: `react`, `typescript`, `tailwind`, `web-audio`, `vite`, `git-github` (both sides). CSP `frame-ancestors` allows the portfolio origin; `/api/frame-check?slug=mission-menu` → embeddable. Summary must keep the "base code from FerrelHD/Persona, with permission" credit.
+  - Archived: Ledger Stream (both the v1 double-entry feed, repo `Leon-Trueman/ledger-stream`, and the planned webhook/idempotency concept). Not shown on the web.
+  - Replaced: Swiss Grid Poster Engine (7.1/7.1b) — repo `Leon-Trueman/swiss-grid-poster` and https://swiss-grid-poster-one.vercel.app stay online, but the slot was removed from the portfolio (slot #03 is now System Architecture Flow). Its modules `javascript` / `svg` / `vite` were removed from the rack (no source left); `vite` is back as a Mission Menu module.
 - [ ] 8 — Motion (incl. System Boot Preloader)
 - [ ] 9 — QA & release
