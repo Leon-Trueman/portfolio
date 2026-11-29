@@ -56,6 +56,7 @@ export const id = {
     hint: "Gulir",
     swipe: "Geser untuk melihat lainnya",
     shotAlt: "Tangkapan layar {title}",
+    shotAltMobile: "{title} di ponsel",
     close: "Tutup ringkasan proyek",
     eyebrowPanel: "Proyek {n}",
     summary: "Ringkasan",

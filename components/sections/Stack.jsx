@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { tr, format, formatMonth } from "@/lib/i18n";
 import { useLang } from "../LangProvider";
 import Shot from "../ui/Shot";
+import { shots } from "@/data";
 import { Scramble, SplitReveal } from "../motion/Type";
 import { gsap, FINE_POINTER } from "../motion/gsap";
 import { CATEGORY_ORDER, DEFAULT_SELECTED, indexModules, isDefaultSelection, projectsUsing, projectsUsingAll, trainingsFor } from "@/lib/rack";
@@ -26,7 +27,7 @@ export default function Stack() {
   const matches = projectsUsingAll(selected);
   const training = trainingsFor(selected);
   const hoverProjects = hovered ? projectsUsing(hovered) : [];
-  const thumbProject = hoverProjects.find((p) => p.shots);
+  const thumbProject = hoverProjects.find((p) => shots[p.slug]);
 
   // Thumbnail follows the cursor (mouse only, motion OK).
   useEffect(() => {
@@ -164,7 +165,7 @@ export default function Stack() {
       {/* Cursor thumbnail (decorative) */}
       <div ref={thumbRef} aria-hidden="true" className="pointer-events-none fixed top-0 left-0 z-40 hidden w-64 [@media(hover:hover)_and_(pointer:fine)]:block motion-reduce:!hidden">
         <div className={`-rotate-3 transition-[opacity,scale] duration-200 ${thumbProject ? "scale-100 opacity-100" : "scale-90 opacity-0"}`}>
-          {thumbProject && <Shot key={thumbProject.slug} shots={thumbProject.shots} sizes="256px" />}
+          {thumbProject && <Shot key={thumbProject.slug} slug={thumbProject.slug} sizes="256px" />}
         </div>
       </div>
     </section>

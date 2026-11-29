@@ -1,25 +1,41 @@
-// Project screenshot (public/projects/*.avif + .webp, captured by scripts/capture-shots.mjs).
-// `variant`: "desktop" (1440×900) or "mobile" (390×844, stored at 2×).
-const SIZES = { desktop: [1440, 900], mobile: [780, 1688] };
+import { shots } from "@/data";
 
-export default function Shot({ shots, variant = "desktop", alt = "", className = "", sizes = "(min-width: 1024px) 60vw, 90vw", priority = false }) {
-  const base = shots?.[variant];
-  if (!base) return null;
-  const [w, h] = SIZES[variant];
+// Project screenshot: <picture> with AVIF + WebP srcsets (data/shots.js, scripts/process-shots.mjs).
+// `variant`: "desktop" (upscaled desktop capture) or "mobile" (phone capture).
+// `sizes` must describe the rendered width so the browser picks the 1x / 2x file.
+export default function Shot({ slug, variant = "desktop", alt = "", className = "", sizes = "(min-width: 1024px) 48vw, 90vw", priority = false }) {
+  const s = shots[slug]?.[variant];
+  if (!s) return null;
+  const base = `/projects/${slug}-${variant}`;
+  const set = (ext) => s.widths.map((w) => `${base}-${w}.${ext} ${w}w`).join(", ");
   return (
     <picture>
-      <source srcSet={`${base}.avif`} type="image/avif" sizes={sizes} />
+      <source srcSet={set("avif")} sizes={sizes} type="image/avif" />
       <img
-        src={`${base}.webp`}
-        alt={alt}
-        width={w}
-        height={h}
+        src={`${base}-${s.widths[s.widths.length - 1]}.webp`}
+        srcSet={set("webp")}
         sizes={sizes}
+        alt={alt}
+        width={s.width}
+        height={s.height}
         loading={priority ? "eager" : "lazy"}
         decoding="async"
         draggable={false}
         className={`block h-auto w-full select-none ${className}`}
       />
     </picture>
+  );
+}
+
+// Minimal phone body around a mobile screenshot (device mockup, not a content card): navy body,
+// rounded corners, a small speaker pill. `width` is the rendered width for `sizes`.
+export function PhoneShot({ slug, alt = "", width = "15rem", className = "" }) {
+  return (
+    <div className={`rounded-[2.1rem] bg-navy p-[0.45rem] ring-1 ring-navy/20 ${className}`} style={{ width }}>
+      <div className="relative overflow-hidden rounded-[1.7rem] bg-cream">
+        <span aria-hidden="true" className="absolute top-1.5 left-1/2 z-10 h-1.5 w-12 -translate-x-1/2 rounded-full bg-navy" />
+        <Shot slug={slug} variant="mobile" alt={alt} sizes={width} />
+      </div>
+    </div>
   );
 }

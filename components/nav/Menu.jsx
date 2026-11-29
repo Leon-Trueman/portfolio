@@ -6,6 +6,7 @@ import StatusPanel from "./StatusPanel";
 import useActiveChapter from "./useActiveChapter";
 import { playCurtain } from "./Curtain";
 import { CloseIcon } from "../Icons";
+import Logo from "../ui/Logo";
 import { monoLabel } from "../ui/styles";
 import { lockScroll, unlockScroll, scrollToElement, scrollToY } from "@/lib/scroll";
 
@@ -87,9 +88,12 @@ export default function Menu({ id, open, onClose, triggerRef }) {
       }`}
     >
       <div className="flex h-[var(--topbar-h)] shrink-0 items-center justify-between">
-        <h2 id={`${id}-title`} className={monoLabel}>
-          {t.menu.title}
-        </h2>
+        <div className="flex items-center gap-3">
+          <Logo tone="cream" className="size-9 sm:size-10" />
+          <h2 id={`${id}-title`} className={monoLabel}>
+            {t.menu.title}
+          </h2>
+        </div>
         <button ref={closeRef} type="button" onClick={onClose} aria-label={t.menu.close} className="grid size-12 cursor-pointer place-items-center rounded-full bg-blaze text-navy transition-transform duration-200 hover:scale-110 sm:size-14 [&_svg]:size-5">
           <CloseIcon />
         </button>

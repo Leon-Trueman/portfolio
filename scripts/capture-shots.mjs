@@ -1,4 +1,5 @@
-// Captures the project screenshots used by the work track (public/projects/<slug>-<w>x<h>.avif / .webp).
+// FALLBACK only: automatic captures (public/projects/<slug>-<w>x<h>.avif / .webp) used by scripts/process-shots.mjs
+// when a manual capture (<slug>-desktop.png / <slug>-mobile.png) is missing.
 // Dev tool only: Playwright and sharp are NOT project dependencies. Install them in a separate folder
 // and point TOOLS_DIR at it:
 //   mkdir ../shot-tools && cd ../shot-tools && npm init -y && npm i playwright sharp && npx playwright install chromium

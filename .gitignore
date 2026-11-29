@@ -11,3 +11,8 @@ public/photos/leon-hero.png
 public/photos/leon-signature.png
 public/photos/leon-signature.jpeg
 public/photos/leon-signature.jpg
+# Manual project captures (processed into public/projects/<slug>-<variant>-<w>.avif/webp + data/shots.js)
+public/projects/*-desktop.png
+public/projects/*-mobile.png
+# Original solid logo (its paths live in lib/logo.js; icons are built by scripts/build-icons.mjs)
+public/photos/leon-logo.svg

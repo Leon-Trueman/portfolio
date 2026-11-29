@@ -4,6 +4,7 @@ import { site, languages } from "@/data";
 import { useLang } from "../LangProvider";
 import { Magnetic } from "../motion/Type";
 import Menu from "./Menu";
+import Logo from "../ui/Logo";
 
 const MENU_ID = "site-menu";
 const THEMES = ["navy", "cream", "glacier"];
@@ -47,8 +48,9 @@ export default function TopBar() {
       </a>
       <header ref={barRef} data-topbar className={`theme-${theme} pointer-events-none fixed inset-x-0 top-0 z-40 text-text transition-colors duration-200 ${solid ? "border-b border-line bg-bg" : "border-b border-transparent"}`}>
         <div className="flex h-[var(--topbar-h)] items-center gap-4 px-safe">
-          <a href="/#intro" className="vf pointer-events-auto mr-auto truncate text-base leading-none no-underline [--wght:700] sm:text-lg">
-            {site.shortName}
+          <a href="/#intro" className="vf pointer-events-auto mr-auto flex min-w-0 items-center gap-2.5 text-base leading-none no-underline [--wght:700] sm:text-lg">
+            <Logo tone={theme === "navy" ? "cream" : "color"} className="size-9 shrink-0 sm:size-10" />
+            <span className="truncate">{site.shortName}</span>
           </a>
           <div role="group" aria-label={t.nav.language} className="pointer-events-auto flex items-center font-mono text-xs">
             {languages.map((l, i) => (

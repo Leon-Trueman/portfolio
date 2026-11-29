@@ -57,6 +57,7 @@ export const en = {
     hint: "Scroll",
     swipe: "Swipe to see more",
     shotAlt: "Screenshot of {title}",
+    shotAltMobile: "{title} on a phone",
     close: "Close project summary",
     eyebrowPanel: "Project {n}",
     summary: "Summary",

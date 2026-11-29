@@ -3,7 +3,7 @@ import { createRef, useEffect, useMemo, useRef, useState } from "react";
 import { projects } from "@/data";
 import { tr, format, formatPeriod } from "@/lib/i18n";
 import { useLang } from "../LangProvider";
-import Shot from "../ui/Shot";
+import Shot, { PhoneShot } from "../ui/Shot";
 import ProjectOverlay from "./ProjectOverlay";
 import CaseStudyModal from "../home/CaseStudyModal";
 import { Marquee, Scramble } from "../motion/Type";
@@ -59,15 +59,24 @@ function Panel({ p, index, horizontal, triggerRef, onOpen }) {
             onClick={onOpen}
             className={`relative cursor-pointer will-change-transform ${horizontal ? "top-1/2 -translate-y-1/2" : ""}`}
           >
-            <div className="origin-center -rotate-[4deg] shadow-none ring-1 ring-navy/20 transition-transform duration-300 ease-out hover:-rotate-2 hover:scale-[1.02]">
-              <span className={horizontal ? "contents" : "hidden sm:contents"}>
-                <Shot shots={p.shots} variant="desktop" alt={format(t.work.shotAlt, { title })} sizes="(min-width: 1024px) 48vw, 70vw" />
-              </span>
-              {!horizontal && (
-                <span className="contents sm:hidden">
-                  <Shot shots={p.shots} variant="mobile" alt={format(t.work.shotAlt, { title })} sizes="60vw" />
-                </span>
-              )}
+            {/* Desktop capture (tablet and up) */}
+            <div className={`origin-center -rotate-[4deg] ring-1 ring-navy/20 transition-transform duration-300 ease-out hover:-rotate-2 hover:scale-[1.02] ${horizontal ? "" : "hidden sm:block"}`}>
+              <Shot slug={p.slug} variant="desktop" alt={format(t.work.shotAlt, { title })} sizes={horizontal ? "52vw" : "(min-width: 1024px) 900px, 90vw"} />
+            </div>
+            {/* Phone capture: overlaps the desktop capture from tablet up, alone on phones */}
+            <div
+              data-phone
+              className={
+                horizontal
+                  ? "absolute right-[3%] -bottom-[17svh] rotate-[5deg]"
+                  : "mx-auto w-fit rotate-[3deg] sm:absolute sm:-bottom-10 sm:left-[2%] sm:mx-0"
+              }
+            >
+              <PhoneShot
+                slug={p.slug}
+                alt={format(t.work.shotAltMobile, { title })}
+                width={horizontal ? "clamp(8.5rem, 11vw, 12.5rem)" : "min(62vw, 15rem)"}
+              />
             </div>
           </div>
         </div>
@@ -168,6 +177,8 @@ export default function Work() {
           const st = (extra) => ({ trigger: panel, containerAnimation: tween, scrub: true, start: "left right", end: "right left", ...extra });
           gsap.fromTo(panel.querySelector("[data-shot]"), { xPercent: 16 }, { xPercent: -16, ease: "none", scrollTrigger: st() });
           gsap.fromTo(panel.querySelector("[data-orange]"), { xPercent: -6 }, { xPercent: 6, ease: "none", scrollTrigger: st() });
+          // The phone moves faster than the desktop capture (depth).
+          gsap.fromTo(panel.querySelector("[data-phone]"), { xPercent: 60, yPercent: 6 }, { xPercent: -60, yPercent: -6, ease: "none", scrollTrigger: st() });
           gsap.fromTo(panel.querySelectorAll("[data-name-word]"), { "--wdth": 72 }, { "--wdth": 112, ease: "none", stagger: 0.1, scrollTrigger: st({ end: "left 25%" }) });
           gsap.fromTo(panel.querySelector("[data-num]"), { "--fill": 0 }, { "--fill": 1, ease: "none", scrollTrigger: st({ start: "left 80%", end: "left 10%" }) });
         });

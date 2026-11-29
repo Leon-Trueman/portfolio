@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const data = await import(pathToFileURL(join(root, "data/index.js")).href);
-const { site, copy, projects, thesis, modules, trainings, education, signature } = data;
+const { site, copy, projects, thesis, modules, trainings, education, signature, shots } = data;
 
 const errors = [];
 const fail = (msg) => errors.push(msg);
@@ -180,7 +180,7 @@ if (site.heroPhoto != null) {
   if (!Number.isInteger(hp.width) || !Number.isInteger(hp.height)) fail("site.heroPhoto: width and height (px) are required");
 }
 
-// 6d. Work track (v3): every published live slot needs a one-sentence oneLiner and screenshots on disk.
+// 6d. Work track (v3): every published live slot needs a one-sentence oneLiner and its screenshots (data/shots.js + files).
 const exists = (p) => {
   try {
     statSync(join(root, "public", p));
@@ -191,10 +191,15 @@ const exists = (p) => {
 };
 for (const p of projects.filter((x) => x.published && x.kind !== "doc")) {
   if (!bothLangs(p.oneLiner)) fail(`projects[${p.slug}].oneLiner must have en and id`);
-  if (!p.shots?.desktop || !p.shots?.mobile) fail(`projects[${p.slug}].shots needs desktop and mobile`);
-  else
-    for (const base of [p.shots.desktop, p.shots.mobile])
-      for (const ext of ["avif", "webp"]) if (!exists(`${base}.${ext}`)) fail(`projects[${p.slug}].shots: public${base}.${ext} does not exist`);
+  for (const variant of ["desktop", "mobile"]) {
+    const s = shots?.[p.slug]?.[variant];
+    if (!s?.widths?.length || !s.width || !s.height) {
+      fail(`data/shots.js: ${p.slug}.${variant} missing (run scripts/process-shots.mjs)`);
+      continue;
+    }
+    for (const w of s.widths)
+      for (const ext of ["avif", "webp"]) if (!exists(`/projects/${p.slug}-${variant}-${w}.${ext}`)) fail(`public/projects/${p.slug}-${variant}-${w}.${ext} does not exist`);
+  }
 }
 
 // 6e. Signature (optional): { viewBox, paths[] } of SVG path strings.

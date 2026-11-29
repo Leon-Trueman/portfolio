@@ -5,6 +5,7 @@ import { tr, format, formatPeriod } from "@/lib/i18n";
 import { useLang } from "../LangProvider";
 import { useHashDialog } from "../home/useHashDialog";
 import LivePreview from "../home/LivePreview";
+import Shot from "../ui/Shot";
 import { CloseIcon } from "../Icons";
 import { btn, monoLabel } from "../ui/styles";
 
@@ -55,6 +56,10 @@ export default function ProjectOverlay({ project, index, triggerRef, openRef }) 
         <h2 id={titleId} className="font-display-xl mt-10 text-[clamp(3rem,10vw,6.5rem)] leading-[0.86] break-words">
           {title}
         </h2>
+
+        <figure className="mt-8 ring-1 ring-line">
+          <Shot slug={project.slug} variant="desktop" alt={format(w.shotAlt, { title })} sizes="(min-width: 640px) min(680px, 84vw), 92vw" priority />
+        </figure>
 
         <dl className="mt-10 grid grid-cols-1 border-t border-line sm:grid-cols-2">
           {[
