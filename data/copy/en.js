@@ -134,6 +134,7 @@ export const en = {
       integration: "Integrations",
       method: "Method",
       tooling: "Tooling",
+      motion: "Motion & 3D",
     },
     educationTitle: "Education",
     gpaLabel: "GPA",

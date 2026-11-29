@@ -148,6 +148,7 @@ export const projects = [
     // Only what the mission-menu repo really uses (package.json + Web Audio in src/lib/sfx.ts).
     modules: ["react", "typescript", "tailwind", "web-audio", "vite", "git-github"],
     title: { en: "Mission Menu", id: "Mission Menu" },
+    role: { en: "Creative coding, personal project", id: "Creative coding, proyek pribadi" },
     summary: {
       en: "Interactive portfolio styled like a video game menu (Missions, Skills, About, Comms) with keyboard controls, slash-wipe transitions, and synthesized UI sounds. Built on FerrelHD/Persona's base code with permission; the design, content, and audio were fully replaced.",
       id: "Portfolio interaktif bergaya menu video game (Missions, Skills, About, Comms) dengan kontrol keyboard, transisi slash wipe, dan suara UI hasil sintesis. Dibangun dari base code FerrelHD/Persona dengan izin; desain, konten, dan audio diganti total.",
@@ -155,22 +156,22 @@ export const projects = [
   },
   {
     slot: 3,
-    slug: "system-architecture-flow",
+    slug: "messi-tribute",
     kind: "live",
-    // In development: shown as an "In development" card (no preview, no links, no feature claims).
-    // To publish: set liveUrl + livePreview.url (https), published: true, status: "live",
-    // livePreview.enabled: true, and add the real modules (both sides, see modules.js).
-    published: false,
-    status: "planned",
-    period: null,
-    liveUrl: null,
-    repoUrl: null,
-    livePreview: { enabled: false, url: null },
-    modules: [],
-    title: { en: "System Architecture Flow", id: "System Architecture Flow" },
+    published: true,
+    status: "live",
+    period: { start: "2026-11", end: null },
+    liveUrl: "https://lionel-messi-10-chi.vercel.app",
+    repoUrl: "https://github.com/Leon-Trueman/messi-tribute",
+    // The app sends CSP frame-ancestors for the portfolio origin (vercel.json in its repo).
+    livePreview: { enabled: true, url: "https://lionel-messi-10-chi.vercel.app" },
+    // Only what the messi-tribute repo really uses: package.json dependencies + Canvas 2D shot map (src/components/ShotMap.jsx).
+    modules: ["react", "javascript", "tailwind", "vite", "gsap", "lenis", "framer-motion", "threejs", "canvas", "git-github"],
+    title: { en: "Messi Tribute", id: "Messi Tribute" },
+    role: { en: "Creative coding, personal project", id: "Creative coding, proyek pribadi" },
     summary: {
-      en: "An interactive flow of a system architecture.",
-      id: "Alur arsitektur sistem yang interaktif.",
+      en: "Unofficial, interactive fan tribute to Lionel Messi: statistics are shown only when two independent sources agree, with scroll-driven animation, a Three.js 3D ball, and an illustrative shot map you can try. Built on FerrelHD/leclerc-redline's base code with permission; the design and content were fully replaced.",
+      id: "Fan tribute interaktif (tidak resmi) untuk Lionel Messi: statistik hanya ditampilkan bila dua sumber independen sepakat, dengan animasi berbasis scroll, bola 3D Three.js, dan shot map ilustratif yang bisa dicoba. Dibangun dari base code FerrelHD/leclerc-redline dengan izin; desain dan konten diganti total.",
     },
   },
   {

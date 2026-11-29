@@ -134,6 +134,7 @@ export const id = {
       integration: "Integrasi",
       method: "Metode",
       tooling: "Tooling",
+      motion: "Motion & 3D",
     },
     educationTitle: "Pendidikan",
     gpaLabel: "IPK",

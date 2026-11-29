@@ -5,7 +5,7 @@ import { tr, format, formatMonth } from "@/lib/i18n";
 import { useLang } from "../LangProvider";
 import { btn, monoLabel } from "../ui/styles";
 
-const CATEGORY_ORDER = ["backend", "frontend", "data", "integration", "method", "tooling"];
+const CATEGORY_ORDER = ["backend", "frontend", "data", "integration", "motion", "method", "tooling"];
 const DEFAULT_EQUIPPED = ["laravel", "mysql"];
 const MIN_EMPTY = 4;
 const byId = Object.fromEntries(modules.map((m) => [m.id, m]));

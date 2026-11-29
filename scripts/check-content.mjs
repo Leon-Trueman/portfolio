@@ -64,7 +64,7 @@ compareCopy(copy.en, copy.id, "");
 
 // 3. Projects: unique slots (1–5) and slugs, valid kind/status, status labels exist in copy.
 const KINDS = ["live-case", "live", "doc"];
-const CATEGORIES = ["backend", "frontend", "data", "integration", "method", "tooling"];
+const CATEGORIES = ["backend", "frontend", "data", "integration", "method", "tooling", "motion"];
 const STATUSES = ["live", "thesis", "planned"];
 const seenSlots = new Set();
 const seenSlugs = new Set();
