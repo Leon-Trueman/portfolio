@@ -6,6 +6,8 @@ import { useLang } from "../LangProvider";
 import { CloseIcon } from "../Icons";
 import { btn, monoLabel } from "./styles";
 import { lockScroll, unlockScroll } from "@/lib/scroll";
+import { cv } from "@/data";
+import { cvHref, cvDownloadName, cvPreviewSet } from "@/lib/cv";
 
 // "View CV" button + native <dialog> preview (Esc and backdrop click close it).
 export default function CvModal({ className = btn.secondary }) {
@@ -50,19 +52,26 @@ export default function CvModal({ className = btn.secondary }) {
         </div>
         <div className="min-h-0 flex-1 overflow-auto bg-surface-2 p-3 sm:p-5">
           {open && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={site.cvPreview}
-              alt={format(t.cvModal.alt, { name: site.name })}
-              className="mx-auto h-auto w-full max-w-[820px]"
-            />
+            // Sharp preview: 1x 820w / 2x native, AVIF + WebP, original JPG as the last fallback.
+            <picture>
+              <source type="image/avif" srcSet={cvPreviewSet("avif")} sizes="(min-width: 920px) 820px, calc(100vw - 4rem)" />
+              <source type="image/webp" srcSet={cvPreviewSet("webp")} sizes="(min-width: 920px) 820px, calc(100vw - 4rem)" />
+              <img
+                src={`${site.cvPreview}?v=${cv.version}`}
+                width={cv.preview.width}
+                height={cv.preview.height}
+                alt={format(t.cvModal.alt, { name: site.name })}
+                decoding="async"
+                className="mx-auto h-auto w-full max-w-[820px] bg-cream"
+              />
+            </picture>
           )}
         </div>
         <div className="flex flex-wrap items-center justify-end gap-x-8 gap-y-2 border-t border-line px-5 py-3">
-          <a className={btn.secondary} href={site.cvFile} target="_blank" rel="noopener noreferrer">
+          <a className={btn.secondary} href={cvHref} target="_blank" rel="noopener noreferrer">
             {t.cvModal.open} <span aria-hidden="true">↗</span>
           </a>
-          <a className={btn.primary} href={site.cvFile} download>
+          <a className={btn.primary} href={cvHref} download={cvDownloadName}>
             {t.cta.download} <span aria-hidden="true">↓</span>
           </a>
         </div>

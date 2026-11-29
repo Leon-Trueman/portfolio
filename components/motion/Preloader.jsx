@@ -18,9 +18,9 @@ const SCRIPT_FONT = {
   zh: "font-[family-name:var(--font-greet-zh),'PingFang_SC','Microsoft_YaHei',system-ui] font-extrabold",
 };
 
-const FIRST_S = 0.34; // the first greeting stays a little longer
-const NEXT_S = 0.12; // the others flick by
-const CURTAIN_S = 0.42; // ≈ 1.5 s in total with seven greetings
+const FIRST_S = 0.5; // the first greeting stays a little longer
+const NEXT_S = 0.25; // then one every quarter second: ≈ 2 s for the seven greetings
+const CURTAIN_S = 0.45; // then the curtain rises
 
 // Preloader: greetings in seven languages (Halo → Hello → Hola → Hallo → こんにちは → 안녕하세요 → 你好), then the
 // curtain rises. Once per session, skippable by click or any key, never shown with reduced motion. The page is
@@ -49,7 +49,7 @@ export default function Preloader() {
     });
     items.forEach((item, i) => {
       const hold = i === 0 ? FIRST_S : NEXT_S;
-      const fade = Math.min(0.14, hold * 0.6);
+      const fade = Math.min(0.16, hold * 0.6);
       tl.set(items, { autoAlpha: 0 });
       tl.fromTo(item, { autoAlpha: 0, yPercent: i === 0 ? 30 : 12 }, { autoAlpha: 1, yPercent: 0, duration: fade, ease: "power2.out" });
       tl.to({}, { duration: hold - fade });
@@ -85,7 +85,7 @@ export default function Preloader() {
           ))}
         </span>
       </p>
-      <p className="absolute bottom-8 font-mono text-xs uppercase tracking-[0.12em] text-muted">{t.preloader.skip}</p>
+      <p data-i18n className="absolute bottom-8 font-mono text-xs uppercase tracking-[0.12em] text-muted">{t.preloader.skip}</p>
     </div>
   );
 }

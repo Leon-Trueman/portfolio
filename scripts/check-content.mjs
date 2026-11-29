@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const data = await import(pathToFileURL(join(root, "data/index.js")).href);
-const { site, copy, projects, thesis, modules, trainings, education, signature, shots } = data;
+const { site, copy, projects, thesis, modules, trainings, education, signature, shots, cv } = data;
 
 const errors = [];
 const fail = (msg) => errors.push(msg);
@@ -201,6 +201,11 @@ for (const p of projects.filter((x) => x.published && x.kind !== "doc")) {
       for (const ext of ["avif", "webp"]) if (!exists(`/projects/${p.slug}-${variant}-${w}.${ext}`)) fail(`public/projects/${p.slug}-${variant}-${w}.${ext} does not exist`);
   }
 }
+
+// 6d2. CV: preview files from data/cv.js exist (scripts/process-cv.mjs).
+if (!cv?.version || !cv.preview?.widths?.length) fail("data/cv.js missing (run scripts/process-cv.mjs)");
+else for (const w of cv.preview.widths) for (const ext of ["avif", "webp"]) if (!exists(`/cv-preview-${w}.${ext}`)) fail(`public/cv-preview-${w}.${ext} does not exist`);
+for (const f of [site.cvFile, site.cvPreview]) if (!exists(f)) fail(`public${f} does not exist`);
 
 // 6e. Signature (optional): { viewBox, paths[] } of SVG path strings.
 if (signature != null) {

@@ -8,6 +8,7 @@ import RoundButton from "../ui/RoundButton";
 import LocalClock from "../ui/LocalClock";
 import CvModal from "../ui/CvModal";
 import Signature from "./Signature";
+import { cvHref, cvDownloadName } from "@/lib/cv";
 import { useEmailLink } from "../ui/useEmailLink";
 import { Scramble, SplitReveal } from "../motion/Type";
 import { btn, monoLabel } from "../ui/styles";
@@ -110,7 +111,7 @@ export default function Contact() {
               </a>
             </li>
             <li>
-              <a className={link} href={site.cvFile} download>
+              <a className={link} href={cvHref} download={cvDownloadName}>
                 {c.cv} <span aria-hidden="true">↓</span>
               </a>
             </li>

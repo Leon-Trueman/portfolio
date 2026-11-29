@@ -7,6 +7,7 @@ import useActiveChapter from "./useActiveChapter";
 import { playCurtain } from "./Curtain";
 import { CloseIcon } from "../Icons";
 import Logo from "../ui/Logo";
+import { cvHref, cvDownloadName } from "@/lib/cv";
 import { useEmailLink } from "../ui/useEmailLink";
 import { monoLabel } from "../ui/styles";
 import { lockScroll, unlockScroll, scrollToElement, scrollToY } from "@/lib/scroll";
@@ -143,7 +144,7 @@ export default function Menu({ id, open, onClose, triggerRef }) {
             </button>
           ))}
         </div>
-        <a href={site.cvFile} download className="vf text-lg underline decoration-1 underline-offset-[6px] [--wght:600] hover:text-accent">
+        <a href={cvHref} download={cvDownloadName} className="vf text-lg underline decoration-1 underline-offset-[6px] [--wght:600] hover:text-accent">
           {t.menu.downloadCv} <span aria-hidden="true">↓</span>
         </a>
         <a {...emailLink} className="vf text-lg break-all underline decoration-1 underline-offset-[6px] [--wght:600] hover:text-accent">

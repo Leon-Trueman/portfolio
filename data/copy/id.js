@@ -45,6 +45,9 @@ export const id = {
 
   about: {
     statement: "Dari alur *pembayaran* sampai *animasi* presisi, saya bikin web yang *berfungsi* dan tampil keren.",
+    bio: "Saya Leon, lulusan Sistem Informasi Universitas Gunadarma yang tinggal di Depok. Saya mengerjakan sisi back end sekaligus tampilan — dari alur pembayaran Laravel dengan Midtrans sampai tipografi dan animasi di React. Siap mulai kerja segera.",
+    // Baris fakta (mono). {gpa}, {city}, {utc} diambil dari data/education.js dan data/site.js.
+    facts: ["S1 Sistem Informasi", "IPK {gpa}", "{city}, {utc}", "Siap mulai segera"],
     button: "Tentang saya",
   },
 

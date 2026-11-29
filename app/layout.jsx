@@ -6,6 +6,7 @@ import GridOverlay from "@/components/layout/GridOverlay";
 import SmoothScroll from "@/components/motion/SmoothScroll";
 import Preloader, { bootScript } from "@/components/motion/Preloader";
 import Curtain from "@/components/nav/Curtain";
+import { langScript } from "@/lib/lang-detect";
 import { site, copy } from "@/data";
 import { LangProvider } from "@/components/LangProvider";
 
@@ -54,10 +55,12 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    // suppressHydrationWarning: the inline boot script may set html[data-boot] before hydration.
+    // suppressHydrationWarning: the inline scripts set html[lang], data-lang-pending and data-boot before hydration.
     <html lang="en" className={`${archivo.variable} ${jetbrainsMono.variable} ${notoJa.variable} ${notoKo.variable} ${notoZh.variable}`} suppressHydrationWarning>
       <head>
-        {/* Before first paint: decide whether the preloader shows (first visit of the session, motion OK). */}
+        {/* Before first paint: the language (saved choice → browser languages → English) and whether the
+            preloader shows (first visit of the session, motion OK). */}
+        <script dangerouslySetInnerHTML={{ __html: langScript }} />
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />
       </head>
       <body>

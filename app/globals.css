@@ -261,6 +261,19 @@
     overflow: hidden;
   }
 
+  /* ---- Language: until React has switched the server-rendered English to the visitor's language, the page
+     stays hidden (the preloader overlay may show). Safety net: visible after 2.5 s even if JS never runs. */
+  html[data-lang-pending] body > :not(.boot-overlay),
+  html[data-lang-pending] .boot-overlay [data-i18n] {
+    visibility: hidden;
+    animation: lang-reveal 0s linear 2.5s forwards;
+  }
+  @keyframes lang-reveal {
+    to {
+      visibility: visible;
+    }
+  }
+
   /* ---- Outline → solid: the fill wipes in from the left (--fill 0 → 1, set by scroll). */
   .fill-wipe {
     -webkit-text-stroke: var(--stroke, 2px) var(--outline, var(--color-text));

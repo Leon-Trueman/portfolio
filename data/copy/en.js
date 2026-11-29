@@ -46,6 +46,9 @@ export const en = {
 
   about: {
     statement: "From *payment* flows to pixel-perfect *motion*, I make the web *work* and look good doing it.",
+    bio: "I'm Leon, an Information Systems graduate from Universitas Gunadarma, based in Depok. I work on both the back end and the visual layer — from Laravel payment flows with Midtrans to typography and motion in React. Available to start immediately.",
+    // Facts line (mono). {gpa}, {city}, {utc} come from data/education.js and data/site.js.
+    facts: ["S1 Sistem Informasi", "GPA {gpa}", "{city}, {utc}", "Available immediately"],
     button: "About me",
   },
 
