@@ -7,7 +7,7 @@ import Shot from "../ui/Shot";
 import ProjectOverlay from "./ProjectOverlay";
 import CaseStudyModal from "../home/CaseStudyModal";
 import { Marquee, Scramble } from "../motion/Type";
-import { gsap, ScrollTrigger, MOTION_OK } from "../motion/gsap";
+import { gsap, ScrollTrigger, MOTION_OK, deferIn } from "../motion/gsap";
 import { scrollToY, setSlotScroller } from "@/lib/scroll";
 import { monoLabel } from "../ui/styles";
 
@@ -42,16 +42,16 @@ function Panel({ p, index, horizontal, triggerRef, onOpen }) {
         aria-hidden="true"
         data-num
         className={`fill-wipe font-display-xl pointer-events-none absolute z-0 leading-none [--fill-color:var(--color-blaze)] [--outline:var(--color-navy)] [--stroke:2px] ${
-          horizontal ? "-bottom-[9svh] -left-[2.5vw] text-[52svh]" : "-top-4 -right-6 text-[42vw] opacity-90 sm:text-[30vw] lg:text-[18vw]"
+          horizontal ? "-bottom-[17svh] -left-[2.5vw] text-[40svh]" : "-right-4 -bottom-8 text-[46vw] sm:text-[30vw] lg:text-[18vw]"
         }`}
       >
         {pad2(index + 1)}
       </span>
 
-      <div className={`relative z-10 ${horizontal ? "grid h-full grid-cols-12 items-center gap-x-6 px-safe pt-[calc(var(--topbar-h)+3.5rem)] pb-16" : "px-safe"}`}>
+      <div className={`relative z-10 ${horizontal ? "grid h-full grid-cols-12 items-center gap-x-6 px-safe pt-[calc(var(--topbar-h)+3.5rem)] pb-16" : "flex flex-col px-safe pt-6"}`}>
         {/* Screenshot on its orange panel: tilted, with parallax in the pinned track. Clicking it opens the summary
             (the title button is the keyboard / screen-reader way in). */}
-        <div className={horizontal ? "relative col-span-6 col-start-7 row-start-1 h-[68svh]" : "relative mt-8 mb-10 sm:mb-14 lg:mx-auto lg:max-w-[900px]"}>
+        <div className={horizontal ? "relative col-span-6 col-start-7 row-start-1 h-[68svh]" : "relative order-2 mx-auto mt-12 mb-10 w-[68%] sm:mb-14 sm:w-full lg:max-w-[900px]"}>
           <div aria-hidden="true" data-orange className={`absolute bg-blaze ${horizontal ? "inset-y-[4%] -right-[3vw] left-[8%]" : "inset-x-[6%] -inset-y-5"}`} />
           <div
             data-shot
@@ -65,7 +65,7 @@ function Panel({ p, index, horizontal, triggerRef, onOpen }) {
               </span>
               {!horizontal && (
                 <span className="contents sm:hidden">
-                  <Shot shots={p.shots} variant="mobile" alt={format(t.work.shotAlt, { title })} sizes="86vw" />
+                  <Shot shots={p.shots} variant="mobile" alt={format(t.work.shotAlt, { title })} sizes="60vw" />
                 </span>
               )}
             </div>
@@ -73,7 +73,7 @@ function Panel({ p, index, horizontal, triggerRef, onOpen }) {
         </div>
 
         {/* Name, sentence, meta */}
-        <div className={horizontal ? "relative z-20 col-span-7 col-start-1 row-start-1 self-center" : ""}>
+        <div className={horizontal ? "relative z-20 col-span-7 col-start-1 row-start-1 -translate-y-[7svh] self-center" : "order-1"}>
           <p className="font-mono text-xs uppercase tracking-[0.12em] text-muted">
             {format(t.work.eyebrowPanel, { n: pad2(index + 1) })}
             <span aria-hidden="true" className="mx-2 text-accent">
@@ -91,9 +91,8 @@ function Panel({ p, index, horizontal, triggerRef, onOpen }) {
               type="button"
               onClick={onOpen}
               aria-haspopup="dialog"
-              aria-label={format(t.work.openLabel, { title })}
               className={`group/name font-display-xl block cursor-pointer text-left break-words text-text transition-colors duration-200 hover:text-accent ${
-                horizontal ? "text-[min(10.5vw,19svh)] leading-[0.84]" : "text-[15vw] leading-[0.86] sm:text-[11vw] lg:text-giant"
+                horizontal ? "text-[min(10.5vw,19svh)] leading-[0.84]" : "text-[12vw] leading-[0.86] sm:text-[10vw] lg:text-giant"
               }`}
             >
               {words.map((wd, i) => (
@@ -174,17 +173,19 @@ export default function Work() {
         });
       }, pin);
       ScrollTrigger.sort();
-      ScrollTrigger.refresh();
+      // ScrollTrigger refreshes on window load by itself; only refresh here when the page already loaded
+      // (mode switch on resize), so hydration does not pay for a second full-page layout.
+      if (document.readyState === "complete") ScrollTrigger.refresh();
     } else {
       // Swipe row / stacked: the number fills and the name widens as the panel enters the view.
       ctx = gsap.context(() => {
         const mm = gsap.matchMedia();
-        mm.add(MOTION_OK, () => {
+        mm.add(MOTION_OK, (c) => deferIn(c, () => {
           panels.forEach((panel) => {
             gsap.fromTo(panel.querySelector("[data-num]"), { "--fill": 0 }, { "--fill": 1, ease: "none", scrollTrigger: { trigger: panel, start: "top 85%", end: "top 25%", scrub: true } });
             gsap.fromTo(panel.querySelectorAll("[data-name-word]"), { "--wdth": 76 }, { "--wdth": 112, duration: 1.1, ease: "expo.out", stagger: 0.08, scrollTrigger: { trigger: panel, start: "top 75%", once: true } });
           });
-        });
+        }));
       }, pin);
     }
 

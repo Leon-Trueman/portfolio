@@ -3,11 +3,11 @@ import { useEffect, useRef } from "react";
 import { useLang } from "../LangProvider";
 import RoundButton from "../ui/RoundButton";
 import { Scramble, splitKeywords } from "../motion/Type";
-import { gsap, MOTION_OK } from "../motion/gsap";
+import { gsap, MOTION_OK, deferIn } from "../motion/gsap";
 import { monoLabel } from "../ui/styles";
 
 // 02 About (cream): one big sentence. Words rise out of their masks once, and their weight follows the
-// scroll (thin → heavy, word by word). Keywords are orange (large bold type only).
+// scroll (thin → heavy, word by word; color stays, so contrast never drops). Keywords are orange (large bold type only).
 export default function About() {
   const { t } = useLang();
   const ref = useRef(null);
@@ -16,15 +16,15 @@ export default function About() {
   useEffect(() => {
     const el = ref.current;
     const mm = gsap.matchMedia();
-    mm.add(MOTION_OK, () => {
+    mm.add(MOTION_OK, (ctx) => deferIn(ctx, () => {
       const words = el.querySelectorAll("[data-word]");
       gsap.from(words, { yPercent: 110, duration: 0.9, ease: "expo.out", stagger: 0.035, scrollTrigger: { trigger: el, start: "top 80%", once: true } });
       gsap.fromTo(
         words,
-        { "--wght": 220, opacity: 0.28 },
-        { "--wght": 760, opacity: 1, ease: "none", stagger: 0.08, scrollTrigger: { trigger: el, start: "top 75%", end: "bottom 45%", scrub: 0.6 } },
+        { "--wght": 200 },
+        { "--wght": 760, ease: "none", stagger: 0.08, scrollTrigger: { trigger: el, start: "top 75%", end: "bottom 45%", scrub: 0.6 } },
       );
-    });
+    }));
     return () => mm.revert();
   }, [t.about.statement]);
 

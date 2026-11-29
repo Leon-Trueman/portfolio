@@ -14,7 +14,7 @@ const HASH = "#case-thesis";
 export default function ThesisDocModal({ project, triggerClassName = btn.secondary, children }) {
   const { t, lang } = useLang();
   const td = t.thesisDoc;
-  const { openModal, closeModal, dialogRef, triggerRef } = useHashDialog({ hash: HASH, slotId: project.slug });
+  const { open, openModal, closeModal, dialogRef, triggerRef } = useHashDialog({ hash: HASH, slotId: project.slug });
   const id = "case-thesis";
   const titleId = `${id}-title`;
   const th = "px-3 py-2 text-left align-top font-mono text-xs font-medium uppercase tracking-wider text-muted";
@@ -34,6 +34,8 @@ export default function ThesisDocModal({ project, triggerClassName = btn.seconda
         closeLabel={td.close}
         onClose={closeModal}
       >
+        {/* Content only while open (keeps tables and diagrams out of the page DOM). */}
+        {open && (
         <div className="space-y-10">
           <p className={monoLabel}>{format(t.work.thesisMeta, { grade: thesis.grade, year: thesis.year })} · {thesis.institution}</p>
 
@@ -139,6 +141,7 @@ export default function ThesisDocModal({ project, triggerClassName = btn.seconda
             </p>
           </section>
         </div>
+        )}
       </DocDialog>
     </>
   );

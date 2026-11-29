@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ScrollTrigger, gsap, MOTION_OK } from "../motion/gsap";
+import { ScrollTrigger, gsap, MOTION_OK, deferIn } from "../motion/gsap";
 import { site, languages } from "@/data";
 import { format, formatDay } from "@/lib/i18n";
 import { useLang } from "../LangProvider";
@@ -118,7 +118,7 @@ export default function GitHub({ data }) {
     const el = waveRef.current;
     if (!el) return;
     const mm = gsap.matchMedia();
-    mm.add(MOTION_OK, () => {
+    mm.add(MOTION_OK, (ctx) => deferIn(ctx, () => {
       let timer;
       el.dataset.wave = "off";
       const st = ScrollTrigger.create({
@@ -135,7 +135,7 @@ export default function GitHub({ data }) {
         clearTimeout(timer);
         delete el.dataset.wave;
       };
-    });
+    }));
     return () => mm.revert();
   }, [weeks.length]);
 

@@ -255,7 +255,7 @@
   /* ---- Preloader: rendered on the server but shown only when the inline boot script set
      html[data-boot] (first visit of the session, motion allowed). */
   html:not([data-boot]) .boot-overlay {
-    display: none;
+    display: none !important; /* beats the overlay's own display utility (utilities layer) */
   }
   html[data-boot] body {
     overflow: hidden;

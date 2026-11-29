@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { useLang } from "../LangProvider";
-import { gsap, ScrollTrigger } from "./gsap";
+import { gsap } from "./gsap";
 import { lockScroll, unlockScroll } from "@/lib/scroll";
 
 // Session key; also read by the inline boot script in app/layout.jsx.
@@ -35,7 +35,6 @@ export default function Preloader() {
         unlockScroll();
         el.style.display = "none";
         window.dispatchEvent(new Event("boot:done"));
-        ScrollTrigger.refresh();
       },
     });
     // 4 words × 0.18 s, then the curtain (0.45 s): ≈ 1.17 s.

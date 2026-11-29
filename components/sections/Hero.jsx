@@ -102,7 +102,7 @@ export default function Hero() {
     </div>
   );
 
-  const layer = "font-display-xl pointer-events-none absolute inset-x-0 top-[30%] overflow-clip text-mega text-cream select-none motion-reduce:hidden sm:top-[27%]";
+  const layer = "font-display-xl pointer-events-none absolute inset-x-0 top-[47%] overflow-clip text-mega text-cream select-none motion-reduce:hidden sm:top-[27%]";
 
   return (
     <section
@@ -123,7 +123,7 @@ export default function Hero() {
       </div>
 
       {/* Reduced motion: no marquee, the name sits still on two lines. */}
-      <p aria-hidden="true" className="font-display-xl pointer-events-none absolute inset-x-0 top-[22%] z-0 hidden px-safe text-[19vw] leading-[0.82] text-cream motion-reduce:block">
+      <p aria-hidden="true" className="font-display-xl pointer-events-none absolute inset-x-0 top-[22%] z-0 hidden px-safe text-[16vw] leading-[0.82] text-cream motion-reduce:block">
         {site.marqueeName.split(" ").map((w) => (
           <span key={w} className="block">
             {w}
@@ -142,7 +142,7 @@ export default function Hero() {
       </div>
 
       {/* Corners */}
-      <div className="relative z-30 mt-auto px-safe pb-6 sm:pb-8">
+      <div className="relative z-30 mt-auto px-safe pb-6 max-sm:bg-bg sm:pb-8">
         <div className="flex items-end justify-between gap-6 border-t border-line pt-4">
           <p data-hero-fade className="vf text-lg leading-tight [--wght:650] sm:text-2xl">
             {t.role}

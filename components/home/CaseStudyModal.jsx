@@ -15,7 +15,7 @@ export default function CaseStudyModal({ project, hideTrigger = false }) {
   const { t, lang } = useLang();
   const cm = t.caseModal;
   const cs = project.caseStudy;
-  const { openModal, closeModal, dialogRef, triggerRef } = useHashDialog({ hash: `#case-${project.slug}`, slotId: project.slug });
+  const { open, openModal, closeModal, dialogRef, triggerRef } = useHashDialog({ hash: `#case-${project.slug}`, slotId: project.slug });
   const host = new URL(project.liveUrl).host;
 
   const stackLabels = project.modules.map((id) => modules.find((m) => m.id === id).label);
@@ -36,6 +36,8 @@ export default function CaseStudyModal({ project, hideTrigger = false }) {
         closeLabel={cm.close}
         onClose={closeModal}
       >
+        {/* Content only while open (keeps tables and diagrams out of the page DOM). */}
+        {open && (
         <div className="space-y-9">
           <section aria-labelledby={`${titleId}-context`}>
             <h3 id={`${titleId}-context`} className={monoLabel}>{cm.context}</h3>
@@ -101,6 +103,7 @@ export default function CaseStudyModal({ project, hideTrigger = false }) {
             </a>
           </div>
         </div>
+        )}
       </DocDialog>
     </>
   );

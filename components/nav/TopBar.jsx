@@ -14,6 +14,7 @@ export default function TopBar() {
   const { t, lang, setLang } = useLang();
   const [open, setOpen] = useState(false);
   const [theme, setTheme] = useState("navy");
+  const [solid, setSolid] = useState(false); // past the hero: solid background + hair-line, so text never runs under the bar
   const triggerRef = useRef(null);
   const barRef = useRef(null);
   const close = useCallback(() => setOpen(false), []);
@@ -26,6 +27,7 @@ export default function TopBar() {
       const hit = document.elementsFromPoint(innerWidth / 2, y).find((el) => !barRef.current?.contains(el) && el.closest("[data-theme]"));
       const next = hit?.closest("[data-theme]")?.dataset.theme;
       if (THEMES.includes(next)) setTheme(next);
+      setSolid(window.scrollY > window.innerHeight * 0.6);
     };
     const onScroll = () => (raf ||= requestAnimationFrame(probe));
     probe();
@@ -43,7 +45,7 @@ export default function TopBar() {
       <a href="#main" className="theme-cream sr-only z-[80] bg-bg px-4 py-2 font-semibold text-text underline focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
         {t.meta.skip}
       </a>
-      <header ref={barRef} data-topbar className={`theme-${theme} pointer-events-none fixed inset-x-0 top-0 z-40 text-text transition-colors duration-200`}>
+      <header ref={barRef} data-topbar className={`theme-${theme} pointer-events-none fixed inset-x-0 top-0 z-40 text-text transition-colors duration-200 ${solid ? "border-b border-line bg-bg" : "border-b border-transparent"}`}>
         <div className="flex h-[var(--topbar-h)] items-center gap-4 px-safe">
           <a href="/#intro" className="vf pointer-events-auto mr-auto truncate text-base leading-none no-underline [--wght:700] sm:text-lg">
             {site.shortName}

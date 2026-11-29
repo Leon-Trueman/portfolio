@@ -4,7 +4,7 @@
 // Components that let GSAP rewrite their text (split, scramble, count-up) are re-mounted with a `key`
 // when the text changes (language switch), so React never updates a text node GSAP has replaced.
 import { createElement, useEffect, useRef } from "react";
-import { gsap, ScrollTrigger, SplitText, MOTION_OK, FINE_POINTER } from "./gsap";
+import { gsap, ScrollTrigger, SplitText, MOTION_OK, FINE_POINTER, deferIn } from "./gsap";
 
 /* ------------------------------------------------------------------ SplitReveal
    Chars (or words) rise out of their own mask once the element scrolls into view.
@@ -14,7 +14,7 @@ function SplitRevealInner({ as = "h2", type = "chars", weight = false, delay = 0
   useEffect(() => {
     const el = ref.current;
     const mm = gsap.matchMedia();
-    mm.add(MOTION_OK, () => {
+    mm.add(MOTION_OK, (ctx) => deferIn(ctx, () => {
       let played = false;
       const split = SplitText.create(el, {
         type: type === "chars" ? "words,chars" : "words",
@@ -38,7 +38,7 @@ function SplitRevealInner({ as = "h2", type = "chars", weight = false, delay = 0
         },
       });
       return () => split.revert();
-    });
+    }));
     return () => mm.revert();
   }, [type, weight, delay, stagger, start]);
   return createElement(
@@ -62,9 +62,9 @@ export function FillWipe({ as = "span", start = "top 92%", end = "top 45%", clas
   useEffect(() => {
     const el = ref.current;
     const mm = gsap.matchMedia();
-    mm.add(MOTION_OK, () => {
+    mm.add(MOTION_OK, (ctx) => deferIn(ctx, () => {
       gsap.fromTo(el, { "--fill": 0 }, { "--fill": 1, ease: "none", scrollTrigger: { trigger: el, start, end, scrub: true } });
-    });
+    }));
     return () => mm.revert();
   }, [start, end]);
   return createElement(as, { ref, className: `fill-wipe ${className}`, ...rest }, children);
@@ -80,7 +80,7 @@ function ScrambleInner({ text, as = "span", className = "", hover = true }) {
     const el = ref.current;
     const host = el.parentElement;
     const mm = gsap.matchMedia();
-    mm.add(MOTION_OK, () => {
+    mm.add(MOTION_OK, (ctx) => deferIn(ctx, () => {
       const run = () => gsap.to(el, { duration: 0.7, ease: "none", scrambleText: { text, chars: GLYPHS, speed: 0.8, revealDelay: 0.15 }, overwrite: true });
       const st = ScrollTrigger.create({ trigger: el, start: "top 95%", once: true, onEnter: run });
       if (hover) host.addEventListener("pointerenter", run);
@@ -89,7 +89,7 @@ function ScrambleInner({ text, as = "span", className = "", hover = true }) {
         host.removeEventListener("pointerenter", run);
         el.textContent = text;
       };
-    });
+    }));
     return () => mm.revert();
   }, [text, hover]);
   return createElement(
@@ -122,13 +122,18 @@ export function useMarquee(trackRefs, { speed = 70 } = {}) {
       let visible = true;
       const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
       io.observe(tracks[0]);
+      // Segment width is measured on resize only (reading it every frame forced a layout).
+      let seg = 1;
+      const measure = () => (seg = tracks[0].firstElementChild?.offsetWidth || 1);
+      measure();
+      const ro = new ResizeObserver(measure);
+      ro.observe(tracks[0].firstElementChild);
       const tick = (_time, dt) => {
         const dy = window.scrollY - lastY;
         lastY = window.scrollY;
-        if (!visible) return;
+        if (!visible || document.documentElement.dataset.boot) return; // still while offscreen or under the preloader
         if (Math.abs(dy) > 0.5) dir = dy > 0 ? -1 : 1;
         boost += (Math.min(Math.abs(dy), 140) * 0.6 - boost) * 0.1;
-        const seg = tracks[0].firstElementChild?.offsetWidth || 1;
         x += dir * ((speed * dt) / 1000 + boost);
         if (x <= -seg) x += seg;
         if (x > 0) x -= seg;
@@ -138,6 +143,7 @@ export function useMarquee(trackRefs, { speed = 70 } = {}) {
       return () => {
         gsap.ticker.remove(tick);
         io.disconnect();
+        ro.disconnect();
         for (const t of tracks) t.style.transform = "";
       };
     });
@@ -209,7 +215,7 @@ function CountUpInner({ value, locale = "en-US", className = "" }) {
   useEffect(() => {
     const el = ref.current;
     const mm = gsap.matchMedia();
-    mm.add(MOTION_OK, () => {
+    mm.add(MOTION_OK, (ctx) => deferIn(ctx, () => {
       const o = { v: 0 };
       el.textContent = fmt(0);
       const st = ScrollTrigger.create({
@@ -222,7 +228,7 @@ function CountUpInner({ value, locale = "en-US", className = "" }) {
         st.kill();
         el.textContent = fmt(value);
       };
-    });
+    }));
     return () => mm.revert();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value, locale]);

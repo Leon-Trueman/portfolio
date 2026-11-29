@@ -56,7 +56,6 @@ export const en = {
     progress: "{n}/{total}",
     hint: "Scroll",
     swipe: "Swipe to see more",
-    openLabel: "Open the summary of {title}",
     shotAlt: "Screenshot of {title}",
     close: "Close project summary",
     eyebrowPanel: "Project {n}",

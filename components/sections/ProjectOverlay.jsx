@@ -17,7 +17,7 @@ const pad2 = (n) => String(n).padStart(2, "0");
 export default function ProjectOverlay({ project, index, triggerRef, openRef }) {
   const { t, lang } = useLang();
   const w = t.work;
-  const { openModal, closeModal, dialogRef } = useHashDialog({ hash: `#project-${project.slug}`, slotId: project.slug, triggerRef });
+  const { open, openModal, closeModal, dialogRef } = useHashDialog({ hash: `#project-${project.slug}`, slotId: project.slug, triggerRef });
   useEffect(() => {
     openRef.current = openModal;
   }, [openModal, openRef]);
@@ -40,6 +40,8 @@ export default function ProjectOverlay({ project, index, triggerRef, openRef }) 
       onClick={(e) => e.target === dialogRef.current && closeModal()}
       className="theme-cream fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto overscroll-contain bg-bg p-0 text-text backdrop:bg-navy/70 open:animate-[overlay-in_240ms_var(--ease-out-expo)] sm:w-[min(760px,92vw)]"
     >
+      {/* Content only while open: keeps the page DOM small (three overlays + live previews). */}
+      {open && (
       <div className="flex min-h-full flex-col px-6 py-6 sm:px-10 sm:py-8">
         <header className="flex items-center justify-between gap-4 border-b border-line pb-4">
           <p className={monoLabel}>
@@ -104,6 +106,7 @@ export default function ProjectOverlay({ project, index, triggerRef, openRef }) 
           </section>
         )}
       </div>
+      )}
     </dialog>
   );
 }

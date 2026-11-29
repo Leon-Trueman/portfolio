@@ -78,8 +78,9 @@ export default function Contact() {
             <p className="mt-8 max-w-[46ch] text-lg text-muted">{c.lead}</p>
           </div>
           <div className="flex lg:col-span-4 lg:justify-end">
-            <RoundButton href={`mailto:${site.email}`} size="lg" aria-label={format(c.getInTouchLabel, { email: site.email })}>
+            <RoundButton href={`mailto:${site.email}`} size="lg">
               {c.getInTouch}
+              <span className="sr-only">: {format(c.getInTouchLabel, { email: site.email })}</span>
             </RoundButton>
           </div>
         </div>

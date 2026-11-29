@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { signature } from "@/data";
-import { ScrollTrigger, gsap, MOTION_OK } from "../motion/gsap";
+import { ScrollTrigger, gsap, MOTION_OK, deferIn } from "../motion/gsap";
 
 const TOTAL_MS = 2500;
 
@@ -14,7 +14,7 @@ export default function Signature({ className = "" }) {
     const svg = ref.current;
     if (!svg) return;
     const mm = gsap.matchMedia();
-    mm.add(MOTION_OK, () => {
+    mm.add(MOTION_OK, (ctx) => deferIn(ctx, () => {
       const paths = [...svg.querySelectorAll("path")];
       const lens = paths.map((p) => p.getTotalLength());
       const sum = lens.reduce((a, b) => a + b, 0) || 1;
@@ -34,7 +34,7 @@ export default function Signature({ className = "" }) {
         delete svg.dataset.sign;
         paths.forEach((p) => p.removeAttribute("style"));
       };
-    });
+    }));
     return () => mm.revert();
   }, []);
 

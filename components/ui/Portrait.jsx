@@ -36,7 +36,7 @@ export default function Portrait({ crop = "full", className = "", priority = fal
   const label = crop === "avatar" ? t.contact.avatarFallback : t.hero.photoFallback;
   return (
     <svg
-      viewBox="0 0 400 480"
+      viewBox={crop === "avatar" ? "80 70 240 240" : "0 0 400 480"}
       className={className}
       role={decorative ? undefined : "img"}
       aria-hidden={decorative ? "true" : undefined}

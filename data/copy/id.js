@@ -55,7 +55,6 @@ export const id = {
     progress: "{n}/{total}",
     hint: "Gulir",
     swipe: "Geser untuk melihat lainnya",
-    openLabel: "Buka ringkasan {title}",
     shotAlt: "Tangkapan layar {title}",
     close: "Tutup ringkasan proyek",
     eyebrowPanel: "Proyek {n}",
