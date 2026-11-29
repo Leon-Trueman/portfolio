@@ -28,19 +28,39 @@ export default function About() {
     return () => mm.revert();
   }, [t.about.statement]);
 
-  // Words (keeping the spaces) inside masks; the statement is read as one sentence.
+  // Words inside masks; the statement is read as one sentence. Pieces with no space between them (a keyword and
+  // the comma after it) share one mask, so a line can never start with the punctuation.
+  const groups = [];
+  let glue = false; // the previous piece did not end with a space
+  for (const p of parts) {
+    for (const tok of p.text.split(/(\s+)/)) {
+      if (!tok) continue;
+      if (/^\s+$/.test(tok)) {
+        groups.push(tok);
+        glue = false;
+        continue;
+      }
+      const chunk = { text: tok, key: p.key };
+      const last = groups[groups.length - 1];
+      if (glue && Array.isArray(last)) last.push(chunk);
+      else groups.push([chunk]);
+      glue = true;
+    }
+  }
   let n = 0;
-  const words = parts.flatMap((p, pi) =>
-    p.text.split(/(\s+)/).map((w, wi) =>
-      /^\s+$/.test(w) || !w ? (
-        w
-      ) : (
-        <span key={`${pi}-${wi}`} className="split-mask">
-          <span data-word={n++} className={`vf inline-block [--wght:760] ${p.key ? "text-graphic" : ""}`}>
-            {w}
-          </span>
+  const words = groups.map((g, gi) =>
+    typeof g === "string" ? (
+      g
+    ) : (
+      <span key={gi} className="split-mask">
+        <span data-word={n++} className="vf inline-block [--wght:760]">
+          {g.map((c, ci) => (
+            <span key={ci} className={c.key ? "text-graphic" : undefined}>
+              {c.text}
+            </span>
+          ))}
         </span>
-      ),
+      </span>
     ),
   );
 

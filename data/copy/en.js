@@ -45,7 +45,7 @@ export const en = {
   },
 
   about: {
-    statement: "I build *Laravel* web apps that keep *orders*, *payments* and *stock* honest, from the first requirement to the last test.",
+    statement: "From *payment* flows to pixel-perfect *motion*, I make the web *work* and look good doing it.",
     button: "About me",
   },
 
@@ -201,6 +201,7 @@ export const en = {
     title: "Let's work together",
     lead: "Based in Depok, open to Web Developer roles and internships. Email is the fastest way to reach me.",
     getInTouch: "Get in touch",
+    subject: "Hello Leon",
     getInTouchLabel: "Send an email to {email}",
     emailHint: "Click to copy",
     copyLabel: "Copy the email address {email}",
@@ -230,7 +231,16 @@ export const en = {
   preloader: {
     label: "Loading",
     skip: "Click or press any key to skip",
-    words: ["Halo", "Hello"],
+    // Greetings in seven languages, each with its own lang (scripts use the self-hosted Noto subsets).
+    words: [
+      { text: "Halo", lang: "id" },
+      { text: "Hello", lang: "en" },
+      { text: "Hola", lang: "es" },
+      { text: "Hallo", lang: "de" },
+      { text: "こんにちは", lang: "ja" },
+      { text: "안녕하세요", lang: "ko" },
+      { text: "你好", lang: "zh" },
+    ],
   },
 
   notFound: {

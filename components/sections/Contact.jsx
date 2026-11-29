@@ -8,6 +8,7 @@ import RoundButton from "../ui/RoundButton";
 import LocalClock from "../ui/LocalClock";
 import CvModal from "../ui/CvModal";
 import Signature from "./Signature";
+import { useEmailLink } from "../ui/useEmailLink";
 import { Scramble, SplitReveal } from "../motion/Type";
 import { btn, monoLabel } from "../ui/styles";
 
@@ -45,10 +46,12 @@ function EmailCopy() {
 }
 
 // 08 Contact (navy, curved top edge): avatar + "Let's work together", the big magnetic orange circle
-// (mailto), the email in giant type (click = copy), links, local clock and the signature slot.
+// (Gmail compose on desktop, mailto: on phones/tablets), the email in giant type (click = copy), links, local
+// clock and the signature.
 export default function Contact() {
   const { t } = useLang();
   const c = t.contact;
+  const emailLink = useEmailLink(site.email, c.subject);
   const chapter = t.chapters.find((x) => x.id === "contact");
   const link = `${btn.primary} text-lg`;
   return (
@@ -78,9 +81,12 @@ export default function Contact() {
             <p className="mt-8 max-w-[46ch] text-lg text-muted">{c.lead}</p>
           </div>
           <div className="flex lg:col-span-4 lg:justify-end">
-            <RoundButton href={`mailto:${site.email}`} size="lg">
+            <RoundButton size="lg" {...emailLink}>
               {c.getInTouch}
-              <span className="sr-only">: {format(c.getInTouchLabel, { email: site.email })}</span>
+              <span className="sr-only">
+                : {format(c.getInTouchLabel, { email: site.email })}
+                {emailLink.target ? ` ${t.work.newTab}` : ""}
+              </span>
             </RoundButton>
           </div>
         </div>

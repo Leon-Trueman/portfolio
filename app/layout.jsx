@@ -19,6 +19,12 @@ const archivo = localFont({
   declarations: [{ prop: "font-stretch", value: "62% 125%" }],
 });
 
+// Greeting-only subsets of Noto Sans JP / KR / SC (SIL OFL, app/fonts/OFL-NotoSans-CJK.txt): just the glyphs of
+// こんにちは, 안녕하세요 and 你好 for the preloader (≈ 13 KB together); system fonts are the fallback.
+const notoJa = localFont({ src: "./fonts/noto-sans-jp-greeting.woff2", weight: "800", display: "swap", variable: "--font-greet-ja", fallback: ["system-ui"] });
+const notoKo = localFont({ src: "./fonts/noto-sans-kr-greeting.woff2", weight: "800", display: "swap", variable: "--font-greet-ko", fallback: ["system-ui"] });
+const notoZh = localFont({ src: "./fonts/noto-sans-sc-greeting.woff2", weight: "800", display: "swap", variable: "--font-greet-zh", fallback: ["system-ui"] });
+
 const jetbrainsMono = localFont({
   src: "./fonts/jetbrains-mono-latin-variable.woff2",
   weight: "100 800",
@@ -49,7 +55,7 @@ export const viewport = {
 export default function RootLayout({ children }) {
   return (
     // suppressHydrationWarning: the inline boot script may set html[data-boot] before hydration.
-    <html lang="en" className={`${archivo.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${archivo.variable} ${jetbrainsMono.variable} ${notoJa.variable} ${notoKo.variable} ${notoZh.variable}`} suppressHydrationWarning>
       <head>
         {/* Before first paint: decide whether the preloader shows (first visit of the session, motion OK). */}
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />

@@ -7,6 +7,7 @@ import useActiveChapter from "./useActiveChapter";
 import { playCurtain } from "./Curtain";
 import { CloseIcon } from "../Icons";
 import Logo from "../ui/Logo";
+import { useEmailLink } from "../ui/useEmailLink";
 import { monoLabel } from "../ui/styles";
 import { lockScroll, unlockScroll, scrollToElement, scrollToY } from "@/lib/scroll";
 
@@ -22,6 +23,7 @@ export default function Menu({ id, open, onClose, triggerRef }) {
   const [opened, setOpened] = useState(false); // opened at least once: loads the status
   const active = useActiveChapter(t.chapters.map((c) => c.id));
   const restoreFocus = useRef(true);
+  const emailLink = useEmailLink(site.email, t.contact.subject);
 
   useEffect(() => {
     if (!open) return;
@@ -126,7 +128,7 @@ export default function Menu({ id, open, onClose, triggerRef }) {
         </ul>
       </nav>
 
-      <div className="grid gap-8 py-8 sm:grid-cols-3 sm:items-end">
+      <div className="grid gap-8 py-8 sm:grid-cols-2 sm:items-end lg:grid-cols-4">
         <div role="group" aria-label={t.nav.language} className="flex gap-4 font-mono text-sm">
           {languages.map((l) => (
             <button
@@ -143,6 +145,10 @@ export default function Menu({ id, open, onClose, triggerRef }) {
         </div>
         <a href={site.cvFile} download className="vf text-lg underline decoration-1 underline-offset-[6px] [--wght:600] hover:text-accent">
           {t.menu.downloadCv} <span aria-hidden="true">↓</span>
+        </a>
+        <a {...emailLink} className="vf text-lg break-all underline decoration-1 underline-offset-[6px] [--wght:600] hover:text-accent">
+          {site.email}
+          {emailLink.target && <span className="sr-only"> {t.work.newTab}</span>}
         </a>
         <StatusPanel active={opened} />
       </div>

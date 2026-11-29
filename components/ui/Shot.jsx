@@ -3,13 +3,14 @@ import { shots } from "@/data";
 // Project screenshot: <picture> with AVIF + WebP srcsets (data/shots.js, scripts/process-shots.mjs).
 // `variant`: "desktop" (upscaled desktop capture) or "mobile" (phone capture).
 // `sizes` must describe the rendered width so the browser picks the 1x / 2x file.
-export default function Shot({ slug, variant = "desktop", alt = "", className = "", sizes = "(min-width: 1024px) 48vw, 90vw", priority = false }) {
+// `fill`: cover the parent box (top-aligned), e.g. as the live-preview poster.
+export default function Shot({ slug, variant = "desktop", alt = "", className = "", sizes = "(min-width: 1024px) 48vw, 90vw", priority = false, fill = false }) {
   const s = shots[slug]?.[variant];
   if (!s) return null;
   const base = `/projects/${slug}-${variant}`;
   const set = (ext) => s.widths.map((w) => `${base}-${w}.${ext} ${w}w`).join(", ");
   return (
-    <picture>
+    <picture className={fill ? "absolute inset-0 block" : undefined}>
       <source srcSet={set("avif")} sizes={sizes} type="image/avif" />
       <img
         src={`${base}-${s.widths[s.widths.length - 1]}.webp`}
@@ -21,7 +22,7 @@ export default function Shot({ slug, variant = "desktop", alt = "", className = 
         loading={priority ? "eager" : "lazy"}
         decoding="async"
         draggable={false}
-        className={`block h-auto w-full select-none ${className}`}
+        className={`block select-none ${fill ? "h-full w-full object-cover object-top" : "h-auto w-full"} ${className}`}
       />
     </picture>
   );

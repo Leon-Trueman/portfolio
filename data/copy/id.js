@@ -44,7 +44,7 @@ export const id = {
   },
 
   about: {
-    statement: "Saya membangun aplikasi web *Laravel* yang menjaga *pesanan*, *pembayaran*, dan *stok* tetap akurat, dari kebutuhan pertama sampai pengujian terakhir.",
+    statement: "Dari alur *pembayaran* sampai *animasi* presisi, saya bikin web yang *berfungsi* dan tampil keren.",
     button: "Tentang saya",
   },
 
@@ -200,6 +200,7 @@ export const id = {
     title: "Mari bekerja sama",
     lead: "Berbasis di Depok, terbuka untuk posisi Web Developer dan magang. Email adalah cara tercepat menghubungi saya.",
     getInTouch: "Hubungi saya",
+    subject: "Halo Leon",
     getInTouchLabel: "Kirim email ke {email}",
     emailHint: "Klik untuk menyalin",
     copyLabel: "Salin alamat email {email}",
@@ -229,7 +230,16 @@ export const id = {
   preloader: {
     label: "Memuat",
     skip: "Klik atau tekan tombol apa saja untuk melewati",
-    words: ["Halo", "Hello"],
+    // Greetings in seven languages, each with its own lang (scripts use the self-hosted Noto subsets).
+    words: [
+      { text: "Halo", lang: "id" },
+      { text: "Hello", lang: "en" },
+      { text: "Hola", lang: "es" },
+      { text: "Hallo", lang: "de" },
+      { text: "こんにちは", lang: "ja" },
+      { text: "안녕하세요", lang: "ko" },
+      { text: "你好", lang: "zh" },
+    ],
   },
 
   notFound: {
