@@ -1,5 +1,6 @@
 // English UI copy. Keys MUST be identical to copy/id.js (checked by npm run check:content).
 // Templates use {placeholders}; fill them with format() from lib/i18n.js.
+// `*word*` in a statement marks a keyword (shown in orange, still plain text for screen readers).
 
 export const en = {
   meta: {
@@ -10,23 +11,23 @@ export const en = {
     language: "Language",
     langCodes: { en: "EN", id: "ID" },
   },
+  // Section anchors, in page order. `title` is used by the menu and the transition curtain.
   chapters: [
-    { id: "intro", number: "01", title: "Intro" },
-    { id: "work", number: "02", title: "Projects" },
-    { id: "stack", number: "03", title: "Stack" },
-    { id: "timeline", number: "04", title: "Timeline" },
-    { id: "github", number: "05", title: "GitHub" },
-    { id: "contact", number: "06", title: "Contact" },
+    { id: "intro", number: "01", title: "Home" },
+    { id: "about", number: "02", title: "About" },
+    { id: "work", number: "03", title: "Work" },
+    { id: "thesis", number: "04", title: "Thesis" },
+    { id: "stack", number: "05", title: "Stack" },
+    { id: "journey", number: "06", title: "Journey" },
+    { id: "github", number: "07", title: "GitHub" },
+    { id: "contact", number: "08", title: "Contact" },
   ],
 
   role: "Web Developer",
-  availability: "Open to Web Developer roles and internships",
-  workMode: "On-site, hybrid, or remote",
   headline: "I build Laravel web apps for orders, payments, and stock.",
   intro:
     "Information Systems graduate from Universitas Gunadarma. I work from the business problem down: requirements, database design, the build, and testing with real users.",
   cta: {
-    work: "See my work",
     cv: "View CV",
     download: "Download CV",
   },
@@ -36,46 +37,41 @@ export const en = {
     open: "Open in a new tab",
     alt: "CV of {name}, page 1",
   },
-  // Small spec labels in the poster corners (like the HEX / RGB labels on a print poster).
-  spec: {
-    role: "Role",
-    stack: "Stack",
-    status: "Status",
-    year: "Year",
-    base: "Base",
-    mode: "Mode",
-    modules: "Modules",
-    training: "Training",
-    gpa: "GPA",
-    user: "User",
-    source: "Source",
-    refresh: "Refresh",
-    projects: "Projects",
-    period: "Period",
-  },
+
   hero: {
-    immediately: "Immediately",
-    from: "From {date}",
     localTime: "Local time",
+    scroll: "Scroll",
+    photoFallback: "Abstract silhouette, placeholder for a portrait",
+  },
+
+  about: {
+    statement: "I build *Laravel* web apps that keep *orders*, *payments* and *stock* honest, from the first requirement to the last test.",
+    button: "About me",
   },
 
   work: {
-    slotLabel: "SLOT {n}",
+    eyebrow: "Selected work",
     present: "now",
     status: { live: "Live", thesis: "Thesis", planned: "In development" },
-    modulesLabel: "Modules",
-    modulesCount: "{n} modules",
+    progress: "{n}/{total}",
+    hint: "Scroll",
+    swipe: "Swipe to see more",
+    openLabel: "Open the summary of {title}",
+    shotAlt: "Screenshot of {title}",
+    close: "Close project summary",
+    eyebrowPanel: "Project {n}",
+    summary: "Summary",
+    role: "Role",
+    tech: "Technologies",
+    year: "Year",
+    statusLabel: "Status",
+    visit: "Visit site",
+    caseStudy: "Case study",
+    code: "Code",
+    newTab: "(opens in a new tab)",
+    livePreview: "Live preview",
+    slotLabel: "SLOT {n}",
     thesisMeta: "Thesis · Grade {grade} · {year}",
-    thesisPoster: "Thesis",
-    rulesTitle: "Rule order, first match",
-    sourceCode: "Code",
-    sourceCodeLabel: "Source code of {title} on GitHub (opens in a new tab)",
-    live: "Live",
-    liveLabel: "Open the live {title} site (new tab)",
-    count: "{n} projects",
-    liveCount: "{n} live",
-    hint: "Keep scrolling: the projects slide in from the right.",
-    progress: "{n} / {total}",
   },
 
   preview: {
@@ -95,6 +91,12 @@ export const en = {
     blocked: "This site does not allow being shown inside another page.",
     error: "The live preview did not load in time.",
     disabled: "A live preview is not available for this project.",
+  },
+
+  thesis: {
+    eyebrow: "Thesis · {institution} · {year}",
+    line: "Rule-Based Expert System · Grade {grade}",
+    rulesLabel: "Seven rules, first match",
   },
 
   thesisDoc: {
@@ -144,7 +146,8 @@ export const en = {
   },
 
   stack: {
-    note: "Every module comes from a real project or a LEPKOM course.",
+    eyebrow: "Index of tools",
+    note: "Every name comes from a real project or a LEPKOM course. Hover or focus a name to see where it is used; select names to filter.",
     categories: {
       backend: "Backend",
       frontend: "Frontend",
@@ -154,78 +157,33 @@ export const en = {
       method: "Method",
       tooling: "Tooling",
     },
-  },
-
-  timeline: {
-    note: "Freelance work, education and LEPKOM courses, newest first. Only what is on record.",
-    tags: { work: "Freelance", education: "Education", training: "Training" },
-    educationDetail: "GPA {gpa} / {scale} · Thesis grade {grade} · Graduated {date}",
-    coursesCount: "{n} courses",
-  },
-
-  contact: {
-    title: "Let's work together.",
-    lead: "Based in Depok, open to Web Developer roles and internships: on-site, hybrid, or remote. Email is the fastest way to reach me.",
-    email: "Email",
-    emailLabel: "Send an email to {email}",
-    linkedin: "LinkedIn",
-    github: "GitHub",
-    cv: "Download CV",
-    copy: "Copy email",
-    copied: "Copied",
-    copyFail: "Press Ctrl+C",
-  },
-
-  drawer: {
-    open: "Open navigation",
-    close: "Close navigation",
-    menu: "Menu",
-    title: "Navigation",
-    items: { intro: "01 // INTRO", work: "02 // PROJECTS", stack: "03 // STACK", timeline: "04 // TIMELINE", github: "05 // GITHUB", contact: "06 // CONTACT" },
-    downloadCv: "Download CV (PDF)",
-    statusTitle: "System status",
-    availabilityLabel: "Availability",
-    siteStatusLabel: "neverbux.com",
-    checking: "Checking…",
-    latency: "{ms} ms",
-    status: { online: "ONLINE", degraded: "DEGRADED", unknown: "UNKNOWN" },
-  },
-  preloader: {
-    label: "System boot",
-    skip: "Click or press any key to skip",
-    lines: [
-      "init kernel... ok",
-      "mount /work... ok",
-      "link neverbux.com... live",
-      "load rule engine... 7 rules",
-      "sync telemetry... ok",
-      "ready",
-    ],
-  },
-  rack: {
-    title: "Architecture Server Rack",
-    hint: "Select modules to install them in the rack. The panel shows the projects that use every installed module.",
-    modulesPanel: "Modules",
-    rackLabel: "Rack",
-    unit: "U{n}",
-    empty: "EMPTY",
-    installedCount: "{n} installed",
-    projectsLabel: "Projects using these modules",
+    selected: "Selected",
+    usedIn: "Used in",
+    projectsLabel: "Projects using every selected name",
     trainingLabel: "Related training",
-    trainingTag: "TRAINING",
-    idle: "Install a module to see where it is used.",
-    noProjects: "No project uses all of these modules yet.",
-    reset: "Reset rack",
+    trainingOnly: "Training only",
+    idle: "Select a name to see where it is used.",
+    noProjects: "No project uses all of these yet.",
+    reset: "Reset",
+    count: "{n} names",
   },
+
+  journey: {
+    eyebrow: "Work, study, training",
+    note: "Newest first. Only what is on record.",
+    tags: { work: "Freelance", education: "Education", training: "Training" },
+    freelanceTitle: "NeverBux, freelance for a client",
+    graduated: "Graduated, {degree}",
+    started: "Started {degree}",
+    educationDetail: "GPA {gpa} / {scale} · Thesis grade {grade}",
+  },
+
   github: {
-    sourceValue: "GitHub GraphQL",
-    refreshValue: "every 6 h",
-    title: "GitHub telemetry",
-    profile: "View profile",
+    eyebrow: "Contributions, last 12 months",
+    profile: "View GitHub profile",
     toggleLabel: "Chart view",
     view2d: "2D",
     view3d: "3D",
-    total: "Contributions, 12 months",
     longestStreak: "Longest streak",
     currentStreak: "Current streak",
     mostActiveDay: "Most active day",
@@ -237,7 +195,42 @@ export const en = {
     summary: "{total} contributions in the last 12 months. Longest streak {longest} days, current streak {current} days. Most active on {weekday}.",
     weekdays: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
     fallback: "Contribution data is not available right now.",
-    fallbackLink: "View GitHub profile",
+  },
+
+  contact: {
+    title: "Let's work together",
+    lead: "Based in Depok, open to Web Developer roles and internships. Email is the fastest way to reach me.",
+    getInTouch: "Get in touch",
+    getInTouchLabel: "Send an email to {email}",
+    emailHint: "Click to copy",
+    copyLabel: "Copy the email address {email}",
+    copied: "Copied",
+    copyFail: "Press Ctrl+C",
+    linkedin: "LinkedIn",
+    github: "GitHub",
+    cv: "Download CV",
+    localTime: "Local time",
+    avatarFallback: "Abstract avatar",
+  },
+
+  menu: {
+    open: "Open menu",
+    close: "Close menu",
+    title: "Menu",
+    downloadCv: "Download CV (PDF)",
+  },
+  drawer: {
+    statusTitle: "System status",
+    availabilityLabel: "Availability",
+    siteStatusLabel: "neverbux.com",
+    checking: "Checking…",
+    latency: "{ms} ms",
+    status: { online: "ONLINE", degraded: "DEGRADED", unknown: "UNKNOWN" },
+  },
+  preloader: {
+    label: "Loading",
+    skip: "Click or press any key to skip",
+    words: ["Halo", "Hello"],
   },
 
   notFound: {

@@ -3,7 +3,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { site } from "@/data";
 import { format } from "@/lib/i18n";
 import { useLang } from "../LangProvider";
-import { FileIcon, DownloadIcon, CloseIcon, ExternalIcon } from "../Icons";
+import { CloseIcon } from "../Icons";
 import { btn, monoLabel } from "./styles";
 import { lockScroll, unlockScroll } from "@/lib/scroll";
 
@@ -29,7 +29,6 @@ export default function CvModal({ className = btn.secondary }) {
   return (
     <>
       <button type="button" className={className} onClick={() => setOpen(true)}>
-        <FileIcon />
         {t.cta.cv}
       </button>
       <dialog
@@ -38,9 +37,9 @@ export default function CvModal({ className = btn.secondary }) {
         onClose={() => setOpen(false)}
         onClick={(e) => e.target === dialogRef.current && setOpen(false)}
         data-lenis-prevent=""
-        className="theme-cream fixed inset-0 m-auto h-[min(88dvh,1100px)] w-[min(920px,calc(100vw-2rem))] max-w-none flex-col overflow-hidden border-2 border-line-strong bg-bg p-0 text-text backdrop:bg-navy/80 open:flex"
+        className="theme-cream fixed inset-0 m-auto h-[min(88dvh,1100px)] w-[min(920px,calc(100vw-2rem))] max-w-none flex-col overflow-hidden bg-bg p-0 text-text backdrop:bg-navy/80 open:flex"
       >
-        <div className="flex items-center justify-between gap-3 border-b-2 border-line-strong px-4 py-3">
+        <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
           <div className="min-w-0">
             <p className={monoLabel}>{t.cvModal.title}</p>
             <h2 id={titleId} className="truncate font-medium">{site.name}</h2>
@@ -59,14 +58,12 @@ export default function CvModal({ className = btn.secondary }) {
             />
           )}
         </div>
-        <div className="flex flex-wrap items-center justify-end gap-2 border-t-2 border-line-strong px-4 py-3">
+        <div className="flex flex-wrap items-center justify-end gap-x-8 gap-y-2 border-t border-line px-5 py-3">
           <a className={btn.secondary} href={site.cvFile} target="_blank" rel="noopener noreferrer">
-            <ExternalIcon />
-            {t.cvModal.open}
+            {t.cvModal.open} <span aria-hidden="true">↗</span>
           </a>
           <a className={btn.primary} href={site.cvFile} download>
-            <DownloadIcon />
-            {t.cta.download}
+            {t.cta.download} <span aria-hidden="true">↓</span>
           </a>
         </div>
       </dialog>

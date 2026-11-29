@@ -1,5 +1,6 @@
 // Chapter 02 Work slots. `kind`: "live-case" (live preview + case study modal), "live" (live preview),
-// "doc" (documentation page, no live preview). Entries with `published: false` are shown as an "In development" card (no preview, no links).
+// "doc" (documentation page, no live preview). Entries with `published: false` are not shown (v3); they appear once published.
+// Live slots (kind "live" / "live-case") form the horizontal work track; the "doc" slot is the thesis section.
 // `status` is a fixed code ("live" | "thesis" | "planned"); its label comes from copy (`work.status`).
 
 export const projects = [
@@ -15,6 +16,13 @@ export const projects = [
     livePreview: { enabled: true, url: "https://neverbux.com" },
     modules: ["laravel", "php", "blade", "alpinejs", "mysql", "midtrans-snap", "roblox-api", "git-github", "rest-webhooks", "prd"],
     title: { en: "NeverBux", id: "NeverBux" },
+    // One sentence for the horizontal work panel (the full summary is in the project overlay).
+    oneLiner: {
+      en: "A Robux top-up store for a client with automatic QRIS payments, verified webhooks and a role-based admin panel.",
+      id: "Toko top-up Robux untuk klien dengan pembayaran QRIS otomatis, webhook terverifikasi, dan panel admin berbasis peran.",
+    },
+    // Screenshots in public/projects/ (Playwright, 1440×900 and 390×844), each as .avif + .webp.
+    shots: { desktop: "/projects/neverbux-1440x900", mobile: "/projects/neverbux-390x844" },
     summary: {
       en: "Robux top-up website built for a client, from requirements to hosting.",
       id: "Website top-up Robux untuk klien, dari analisis kebutuhan sampai hosting.",
@@ -148,6 +156,11 @@ export const projects = [
     // Only what the mission-menu repo really uses (package.json + Web Audio in src/lib/sfx.ts).
     modules: ["react", "typescript", "tailwind", "web-audio", "vite", "git-github"],
     title: { en: "Mission Menu", id: "Mission Menu" },
+    oneLiner: {
+      en: "A portfolio you browse like a video game menu, with keyboard controls and synthesized sound.",
+      id: "Portfolio yang dijelajahi seperti menu video game, dengan kontrol keyboard dan suara hasil sintesis.",
+    },
+    shots: { desktop: "/projects/mission-menu-1440x900", mobile: "/projects/mission-menu-390x844" },
     role: { en: "Creative coding, personal project", id: "Creative coding, proyek pribadi" },
     summary: {
       en: "Interactive portfolio styled like a video game menu (Missions, Skills, About, Comms) with keyboard controls, slash-wipe transitions, and synthesized UI sounds. Built on FerrelHD/Persona's base code with permission; the design, content, and audio were fully replaced.",
@@ -168,6 +181,11 @@ export const projects = [
     // Only what the messi-tribute repo really uses: package.json dependencies + Canvas 2D shot map (src/components/ShotMap.jsx).
     modules: ["react", "javascript", "tailwind", "vite", "gsap", "lenis", "framer-motion", "threejs", "canvas", "git-github"],
     title: { en: "Messi Tribute", id: "Messi Tribute" },
+    oneLiner: {
+      en: "An unofficial fan tribute to Lionel Messi, driven by scroll animation and a Three.js ball.",
+      id: "Fan tribute tidak resmi untuk Lionel Messi, digerakkan animasi scroll dan bola Three.js.",
+    },
+    shots: { desktop: "/projects/messi-tribute-1440x900", mobile: "/projects/messi-tribute-390x844" },
     role: { en: "Creative coding, personal project", id: "Creative coding, proyek pribadi" },
     summary: {
       en: "Unofficial, interactive fan tribute to Lionel Messi: statistics are shown only when two independent sources agree, with scroll-driven animation, a Three.js 3D ball, and an illustrative shot map you can try. Built on FerrelHD/leclerc-redline's base code with permission; the design and content were fully replaced.",

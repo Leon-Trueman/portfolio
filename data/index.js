@@ -8,6 +8,7 @@ export { thesis } from "./thesis.js";
 export { modules } from "./modules.js";
 export { trainings } from "./trainings.js";
 export { education } from "./education.js";
+export { signature } from "./signature.js";
 export { languages, defaultLang } from "../lib/i18n.js";
 
 /** UI copy per language: copy.en, copy.id */

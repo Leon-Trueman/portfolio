@@ -11,7 +11,7 @@ const HASH = "#case-thesis";
 
 // Technical doc of the thesis (slot #05), opened at #case-thesis. Content = data/thesis.js,
 // which follows the code that runs (StockAnalysisService). Same dialog behaviour as the case study.
-export default function ThesisDocModal({ project }) {
+export default function ThesisDocModal({ project, triggerClassName = btn.secondary, children }) {
   const { t, lang } = useLang();
   const td = t.thesisDoc;
   const { openModal, closeModal, dialogRef, triggerRef } = useHashDialog({ hash: HASH, slotId: project.slug });
@@ -22,8 +22,8 @@ export default function ThesisDocModal({ project }) {
 
   return (
     <>
-      <button ref={triggerRef} type="button" className={btn.secondary} onClick={openModal} aria-haspopup="dialog">
-        {td.open}
+      <button ref={triggerRef} type="button" className={triggerClassName} onClick={openModal} aria-haspopup="dialog">
+        {children || td.open}
       </button>
       <DocDialog
         dialogRef={dialogRef}

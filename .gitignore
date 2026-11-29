@@ -5,3 +5,6 @@ out
 .DS_Store
 .env*.local
 .env
+
+# Original signature photo (only the vectorized paths in data/signature.js are committed)
+public/photos/leon-signature.png

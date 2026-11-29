@@ -1,11 +1,7 @@
 "use client";
-// Development-only foundation check. Labels here are token/class names for the
-// developer, not user-facing copy; sample text comes from the language data.
-import Container from "@/components/layout/Container";
-import Grid from "@/components/layout/Grid";
-import Poster from "@/components/layout/Poster";
-import GitHubTelemetry from "@/components/stack/GitHubTelemetry";
-import { useLang } from "@/components/LangProvider";
+// Development-only check of the v3 tokens and the GitHub section with mock data. Labels here are
+// token/class names for the developer, not user-facing copy.
+import GitHub from "@/components/sections/GitHub";
 
 // Literal class strings so Tailwind can detect them.
 const swatches = [
@@ -15,10 +11,9 @@ const swatches = [
   ["cream", "bg-cream"],
   ["ember", "bg-ember"],
 ];
-const themes = ["cream", "navy", "glacier", "orange"];
 
-// Dev-only MOCK contribution data (deterministic), to check the telemetry layout and wave without a token.
-// Never used on the real page: there, missing data shows the fallback card.
+// Dev-only MOCK contribution data (deterministic), to check the chart layout and wave without a token.
+// Never used on the real page: there, missing data shows the fallback.
 function mockGitHub() {
   const start = Date.UTC(2025, 10, 30);
   const weeks = Array.from({ length: 53 }, (_, w) =>
@@ -32,78 +27,21 @@ function mockGitHub() {
   return { total: days.reduce((a, d) => a + d.count, 0), longestStreak: 9, currentStreak: 3, mostActiveWeekday: 2, weekdayTotals: [1, 2, 3, 4, 5, 6, 7], maxDay: { date: days[100].date, count: 8 }, weeks };
 }
 
-const typeScale = [
-  ["poster-xl", "font-poster text-poster-xl"],
-  ["poster-lg", "font-poster text-poster-lg"],
-  ["poster-md", "font-poster text-poster-md"],
-  ["4xl", "text-4xl font-bold"],
-  ["3xl", "text-3xl font-bold"],
-  ["2xl", "text-2xl font-medium"],
-  ["xl", "text-xl"],
-  ["lg", "text-lg"],
-  ["base", "text-base"],
-  ["sm", "text-sm"],
-  ["xs", "text-xs"],
-];
-
-function Label({ children }) {
-  return <span className="font-mono text-xs break-words text-muted">{children}</span>;
-}
-
 export default function DevGrid() {
-  const { t } = useLang();
   return (
-    <div className="space-y-16 py-12">
-      <Container className="space-y-4">
-        <Label>/_dev/grid · press G to toggle the grid overlay</Label>
-        <Grid>
-          {Array.from({ length: 12 }, (_, i) => (
-            <div
-              key={i}
-              className={`flex h-20 items-center justify-center border border-line-strong bg-surface font-mono text-sm text-muted ${
-                i >= 6 ? "hidden lg:flex" : i >= 4 ? "hidden md:flex" : ""
-              }`}
-            >
-              {String(i + 1).padStart(2, "0")}
-            </div>
-          ))}
-        </Grid>
-      </Container>
-
-      <Container className="space-y-3">
-        <Label>colors</Label>
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-          {swatches.map(([name, cls]) => (
-            <div key={name} className="space-y-2">
-              <div className={`h-16 border border-navy ${cls}`} />
-              <Label>--color-{name}</Label>
-            </div>
-          ))}
-        </div>
-      </Container>
-
-      <Container className="space-y-6">
-        <Label>type scale · display = font-display, data = font-mono</Label>
-        {typeScale.map(([name, cls]) => (
-          <div key={name} className="grid min-w-0 gap-1 overflow-hidden border-t border-line pt-3 md:grid-cols-[5rem_1fr]">
-            <Label>text-{name}</Label>
-            <p className={`${cls} break-words`}>{t.role}</p>
-          </div>
+    <div className="theme-cream bg-bg pt-28 text-text" data-theme="cream">
+      <ul className="grid grid-cols-5 gap-4 px-safe">
+        {swatches.map(([name, cls]) => (
+          <li key={name}>
+            <span className={`block h-24 ${cls}`} />
+            <span className="mt-2 block font-mono text-xs">{name}</span>
+          </li>
         ))}
-        <p className="font-mono text-2xl text-accent">{Object.values(t.drawer.items).join(" · ")}</p>
-      </Container>
-
-      <div>
-        {themes.map((th, i) => (
-          <Poster key={th} id={`dev-${th}`} number={String(i + 1).padStart(2, "0")} title={th} theme={th} specs={[{ label: "theme", value: th }]}>
-            <p className="mt-4 text-muted">{t.intro}</p>
-          </Poster>
-        ))}
-        <Poster id="dev-github" number="05" title="mock" theme="navy">
-          <div className="mt-10">
-            <GitHubTelemetry data={mockGitHub()} />
-          </div>
-        </Poster>
+      </ul>
+      <p className="font-display-xl mt-10 px-safe text-giant">Aa</p>
+      <p className="fill-wipe font-display-xl px-safe text-giant [--fill:0.5]">Wipe</p>
+      <div className="mt-10">
+        <GitHub data={mockGitHub()} />
       </div>
     </div>
   );

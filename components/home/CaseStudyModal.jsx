@@ -10,7 +10,8 @@ import { ExternalIcon } from "../Icons";
 import { btn, chip, monoLabel } from "../ui/styles";
 
 // Case study dialog for a live-case slot (#case-<slug>). History, focus and scroll behaviour: useHashDialog.
-export default function CaseStudyModal({ project }) {
+// `hideTrigger`: no button of its own (v3 opens it through a link to #case-<slug> in the project overlay).
+export default function CaseStudyModal({ project, hideTrigger = false }) {
   const { t, lang } = useLang();
   const cm = t.caseModal;
   const cs = project.caseStudy;
@@ -22,9 +23,11 @@ export default function CaseStudyModal({ project }) {
 
   return (
     <>
-      <button ref={triggerRef} type="button" className={btn.secondary} onClick={openModal} aria-haspopup="dialog">
-        {cm.open}
-      </button>
+      {!hideTrigger && (
+        <button ref={triggerRef} type="button" className={btn.secondary} onClick={openModal} aria-haspopup="dialog">
+          {cm.open}
+        </button>
+      )}
       <DocDialog
         dialogRef={dialogRef}
         titleId={titleId}

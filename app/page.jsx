@@ -1,27 +1,28 @@
-import HeroPoster from "@/components/home/HeroPoster";
-import WorkPoster from "@/components/home/WorkPoster";
-import StackPoster from "@/components/home/StackPoster";
-import TimelinePoster from "@/components/home/TimelinePoster";
-import GitHubPoster from "@/components/home/GitHubPoster";
-import ContactPoster from "@/components/home/ContactPoster";
-import PosterStack from "@/components/motion/PosterStack";
+import Hero from "@/components/sections/Hero";
+import About from "@/components/sections/About";
+import Work from "@/components/sections/Work";
+import Thesis from "@/components/sections/Thesis";
+import Stack from "@/components/sections/Stack";
+import Journey from "@/components/sections/Journey";
+import GitHub from "@/components/sections/GitHub";
+import Contact from "@/components/sections/Contact";
 import { site } from "@/data";
 import { getGitHubContributions } from "@/lib/github";
 
-// Single page, six posters: #intro, #work, #stack, #timeline, #github, #contact.
+// Single page: #intro, #about, #work, #thesis, #stack, #journey, #github, #contact.
 // GitHub data is fetched here on the server (token stays server-side), revalidated every 6 h.
 export default async function Page() {
   const github = await getGitHubContributions(site.githubUsername);
   return (
     <>
-      <HeroPoster />
-      <WorkPoster />
-      <StackPoster />
-      <TimelinePoster />
-      <GitHubPoster github={github} />
-      <ContactPoster />
-      {/* Last: its triggers are created after every poster's own triggers (pin included). */}
-      <PosterStack />
+      <Hero />
+      <About />
+      <Work />
+      <Thesis />
+      <Stack />
+      <Journey />
+      <GitHub data={github} />
+      <Contact />
     </>
   );
 }

@@ -1,70 +1,93 @@
 "use client";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { site, languages } from "@/data";
-import { tr } from "@/lib/i18n";
 import { useLang } from "../LangProvider";
-import Container from "../layout/Container";
-import StatusDot from "../ui/StatusDot";
-import Drawer from "./Drawer";
-import { MenuIcon } from "../Icons";
+import { Magnetic } from "../motion/Type";
+import Menu from "./Menu";
 
-const DRAWER_ID = "site-drawer";
+const MENU_ID = "site-menu";
+const THEMES = ["navy", "cream", "glacier"];
 
+// Fixed, transparent top bar: name, EN | ID, round magnetic menu button. Its colors follow the section
+// under it (data-theme on each section), so the text always has full contrast.
 export default function TopBar() {
   const { t, lang, setLang } = useLang();
   const [open, setOpen] = useState(false);
+  const [theme, setTheme] = useState("navy");
   const triggerRef = useRef(null);
+  const barRef = useRef(null);
   const close = useCallback(() => setOpen(false), []);
+
+  useEffect(() => {
+    let raf = 0;
+    const probe = () => {
+      raf = 0;
+      const y = (barRef.current?.offsetHeight || 64) / 2;
+      const hit = document.elementsFromPoint(innerWidth / 2, y).find((el) => !barRef.current?.contains(el) && el.closest("[data-theme]"));
+      const next = hit?.closest("[data-theme]")?.dataset.theme;
+      if (THEMES.includes(next)) setTheme(next);
+    };
+    const onScroll = () => (raf ||= requestAnimationFrame(probe));
+    probe();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
 
   return (
     <>
-      <a
-        href="#main"
-        className="theme-cream sr-only z-50 border-2 border-line-strong bg-bg px-4 py-2 font-semibold text-text focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
-      >
+      <a href="#main" className="theme-cream sr-only z-[80] bg-bg px-4 py-2 font-semibold text-text underline focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
         {t.meta.skip}
       </a>
-      <header data-topbar className="theme-navy sticky top-0 z-30 border-b border-line bg-bg text-text">
-        <Container className="flex h-16 items-center gap-3 sm:gap-4">
-          <a href="/#intro" className="mr-auto flex min-w-0 items-center gap-3 no-underline">
-            <span className="font-poster truncate text-base leading-none sm:text-xl">{site.shortName}</span>
-            <span className="flex items-center gap-2" title={tr(site.availability.label, lang)}>
-              <StatusDot tone="graphic" />
-              <span className="sr-only">{tr(site.availability.label, lang)}</span>
-            </span>
+      <header ref={barRef} data-topbar className={`theme-${theme} pointer-events-none fixed inset-x-0 top-0 z-40 text-text transition-colors duration-200`}>
+        <div className="flex h-[var(--topbar-h)] items-center gap-4 px-safe">
+          <a href="/#intro" className="vf pointer-events-auto mr-auto truncate text-base leading-none no-underline [--wght:700] sm:text-lg">
+            {site.shortName}
           </a>
-          <div role="group" aria-label={t.nav.language} className="inline-flex h-10 items-center border border-line-strong p-0.5">
-            {languages.map((l) => (
-              <button
-                key={l.code}
-                type="button"
-                lang={l.code}
-                title={l.label}
-                aria-pressed={lang === l.code}
-                onClick={() => setLang(l.code)}
-                className={`h-full cursor-pointer px-2.5 font-mono text-xs transition-colors duration-150 ${
-                  lang === l.code ? "bg-text text-bg" : "text-muted hover:text-text"
-                }`}
-              >
-                {t.nav.langCodes[l.code]}
-              </button>
+          <div role="group" aria-label={t.nav.language} className="pointer-events-auto flex items-center font-mono text-xs">
+            {languages.map((l, i) => (
+              <span key={l.code} className="flex items-center">
+                {i > 0 && (
+                  <span aria-hidden="true" className="px-1.5 text-muted">
+                    |
+                  </span>
+                )}
+                <button
+                  type="button"
+                  lang={l.code}
+                  title={l.label}
+                  aria-pressed={lang === l.code}
+                  onClick={() => setLang(l.code)}
+                  className={`cursor-pointer px-1 py-2 underline-offset-4 transition-colors duration-150 ${lang === l.code ? "text-text underline" : "text-muted hover:text-text"}`}
+                >
+                  {t.nav.langCodes[l.code]}
+                </button>
+              </span>
             ))}
           </div>
-          <button
-            ref={triggerRef}
-            type="button"
-            onClick={() => setOpen(true)}
-            aria-expanded={open}
-            aria-controls={DRAWER_ID}
-            aria-label={t.drawer.open}
-            className="inline-flex h-10 cursor-pointer items-center gap-2 border-2 border-text px-3 font-mono text-sm uppercase tracking-wider text-text transition-colors duration-150 hover:bg-text hover:text-bg [&_svg]:size-[18px]"
-          >
-            <span aria-hidden="true" className="hidden sm:inline">{t.drawer.menu}</span>
-            <MenuIcon />
-          </button>
-        </Container>
+          <Magnetic className="pointer-events-auto">
+            <button
+              ref={triggerRef}
+              type="button"
+              onClick={() => setOpen(true)}
+              aria-expanded={open}
+              aria-controls={MENU_ID}
+              aria-label={t.menu.open}
+              className="group/menu grid size-12 cursor-pointer place-items-center rounded-full bg-blaze text-navy transition-transform duration-200 hover:scale-110 sm:size-14"
+            >
+              <span aria-hidden="true" className="flex w-5 flex-col gap-[5px]">
+                <span className="h-[2px] w-full bg-current transition-transform duration-200 group-hover/menu:translate-x-0.5" />
+                <span className="h-[2px] w-3/4 self-end bg-current transition-[width] duration-200 group-hover/menu:w-full" />
+              </span>
+            </button>
+          </Magnetic>
+        </div>
       </header>
-      <Drawer id={DRAWER_ID} open={open} onClose={close} triggerRef={triggerRef} />
+      <Menu id={MENU_ID} open={open} onClose={close} triggerRef={triggerRef} />
     </>
   );
 }

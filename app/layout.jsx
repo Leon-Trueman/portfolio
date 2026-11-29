@@ -4,6 +4,8 @@ import TopBar from "@/components/nav/TopBar";
 import Footer from "@/components/Footer";
 import GridOverlay from "@/components/layout/GridOverlay";
 import SmoothScroll from "@/components/motion/SmoothScroll";
+import Preloader, { bootScript } from "@/components/motion/Preloader";
+import Curtain from "@/components/nav/Curtain";
 import { site, copy } from "@/data";
 import { LangProvider } from "@/components/LangProvider";
 
@@ -28,6 +30,7 @@ const jetbrainsMono = localFont({
 export const metadata = {
   title: { default: `${site.name} | ${copy.en.role}`, template: `%s | ${site.shortName}` },
   description: `${copy.en.headline} ${copy.en.intro}`,
+  metadataBase: new URL(site.url),
   openGraph: {
     title: `${site.name} | ${copy.en.role}`,
     description: copy.en.headline,
@@ -45,7 +48,12 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${archivo.variable} ${jetbrainsMono.variable}`}>
+    // suppressHydrationWarning: the inline boot script may set html[data-boot] before hydration.
+    <html lang="en" className={`${archivo.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Before first paint: decide whether the preloader shows (first visit of the session, motion OK). */}
+        <script dangerouslySetInnerHTML={{ __html: bootScript }} />
+      </head>
       <body>
         <LangProvider>
           <TopBar />
@@ -53,8 +61,10 @@ export default function RootLayout({ children }) {
             {children}
           </main>
           <Footer />
+          <Curtain />
+          <SmoothScroll />
+          <Preloader />
         </LangProvider>
-        <SmoothScroll />
         <GridOverlay />
       </body>
     </html>

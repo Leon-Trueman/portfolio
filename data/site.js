@@ -17,12 +17,14 @@ export const site = {
     en: "Depok, West Java, Indonesia",
     id: "Depok, Jawa Barat, Indonesia",
   },
-  // Hero poster: giant two-line name, city and live local clock.
-  posterName: ["Leon", "Trueman"],
+  // Hero: giant marquee "LEON TRUEMAN —", city and live local clock.
+  marqueeName: "Leon Trueman",
   city: "Depok",
   timeZone: "Asia/Jakarta",
   utcOffset: "GMT+7",
-  // Hero photo with parallax: null = typography only. When the file exists, set e.g.
+  // Hero photo (formal half-body cutout, transparent PNG), shown duotone navy/orange between the two
+  // marquee layers and cropped into the round contact avatar. null = abstract silhouette.
+  // When the file exists, set e.g.
   // { src: "/photos/leon-hero.png", width: 1200, height: 1500, alt: { en: "...", id: "..." } }
   // (check:content fails if the file is missing or the alt text is not bilingual).
   heroPhoto: null,

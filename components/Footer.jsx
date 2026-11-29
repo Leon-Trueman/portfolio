@@ -1,26 +1,24 @@
 "use client";
 import { site } from "@/data";
 import { useLang } from "./LangProvider";
-import Container from "./layout/Container";
 
-const linkClass = "no-underline hover:text-text hover:underline";
+const linkClass = "underline decoration-line underline-offset-4 hover:text-text hover:decoration-current";
 
-// Static footer (no scroll motion), above the stacked posters.
+// Static footer (no motion), continuing the navy contact section.
 export default function Footer() {
   const { t } = useLang();
   return (
-    <footer className="theme-navy relative z-10 border-t-2 border-line-strong bg-bg text-muted">
-      <Container className="flex flex-wrap justify-between gap-4 pt-7 pb-10 text-sm">
+    <footer data-theme="navy" className="theme-navy relative bg-bg px-safe text-muted">
+      <div className="mx-auto flex max-w-[1600px] flex-wrap justify-between gap-4 border-t border-line pt-6 pb-10 text-sm">
         <span>
-          © <span className="font-mono">{new Date().getFullYear()}</span> {site.name},{" "}
-          <span className="font-mono">{t.footer}</span>
+          © <span className="font-mono">{new Date().getFullYear()}</span> {site.name}, <span className="font-mono">{t.footer}</span>
         </span>
-        <span className="flex gap-[18px]">
-          <a className={linkClass} href={site.github} target="_blank" rel="noopener noreferrer">GitHub</a>
-          <a className={linkClass} href={site.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
-          <a className={linkClass} href={`mailto:${site.email}`}>Email</a>
+        <span className="flex gap-5">
+          <a className={linkClass} href="#intro">
+            {t.meta.home} ↑
+          </a>
         </span>
-      </Container>
+      </div>
     </footer>
   );
 }

@@ -1,10 +1,10 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ScrollTrigger, gsap, MOTION_OK } from "../motion/gsap";
-import { site } from "@/data";
+import { site, languages } from "@/data";
 import { format, formatDay } from "@/lib/i18n";
 import { useLang } from "../LangProvider";
-import { ExternalIcon } from "../Icons";
+import { CountUp, Scramble } from "../motion/Type";
 import { btn, monoLabel } from "../ui/styles";
 
 // 5 levels from --color-line to --color-graphic (Blaze Orange on the navy poster; tokens only, no hex).
@@ -100,18 +100,20 @@ function Iso3D({ weeks, level, cap, cellLabel }) {
     </svg>
   );
 }
-
-export default function GitHubTelemetry({ data }) {
+// 07 GitHub (navy): giant total that counts up, three stats as text, the contribution chart without a
+// frame (2D grid by default, 3D isometric on request). Fallback: a link to the profile, never an error.
+export default function GitHub({ data }) {
   const { t, lang } = useLang();
   const g = t.github;
+  const chapter = t.chapters.find((c) => c.id === "github");
+  const locale = languages.find((l) => l.code === lang)?.locale;
   const [view, setView] = useState("2d");
   const scrollRef = useRef(null);
   const waveRef = useRef(null);
   const weeks = data?.weeks || [];
   const { cap, level } = useLevels(weeks);
 
-  // The cells pop in as a wave the first time the chart scrolls into view (never with reduced motion),
-  // then stay still: toggling 2D/3D later only uses the short fade.
+  // Cells pop in as a wave the first time the chart scrolls into view (motion OK only).
   useEffect(() => {
     const el = waveRef.current;
     if (!el) return;
@@ -137,108 +139,107 @@ export default function GitHubTelemetry({ data }) {
     return () => mm.revert();
   }, [weeks.length]);
 
-  // Start scrolled to the latest weeks on narrow screens.
+  // Narrow screens: start scrolled to the latest weeks.
   useEffect(() => {
     const el = scrollRef.current;
     if (el) el.scrollLeft = el.scrollWidth;
   }, [view, data]);
 
   const profile = (
-    <a className={btn.secondary} href={site.github} target="_blank" rel="noopener noreferrer">
-      <ExternalIcon />
-      {data ? g.profile : g.fallbackLink}
+    <a className={btn.primary} href={site.github} target="_blank" rel="noopener noreferrer">
+      {g.profile} <span aria-hidden="true">↗</span>
     </a>
+  );
+
+  const header = (
+    <>
+      <p className={monoLabel}>
+        <Scramble text={`${chapter.number} — ${chapter.title} @${site.githubUsername}`} />
+      </p>
+    </>
   );
 
   if (!data) {
     return (
-      <section aria-labelledby="github-telemetry-title" className="border-2 border-line-strong bg-surface p-5 md:p-8">
-        <h3 id="github-telemetry-title" className="text-2xl font-bold">{g.title}</h3>
-        <p className="mt-1 font-mono text-sm text-muted">@{site.githubUsername}</p>
-        <p className="mt-2 text-sm text-muted">{g.fallback}</p>
-        <div className="mt-5">{profile}</div>
+      <section id="github" tabIndex={-1} data-theme="navy" aria-labelledby="github-title" className="theme-navy relative scroll-mt-0 bg-bg px-safe py-24 text-text focus:outline-none sm:py-36">
+        <div className="mx-auto max-w-[1600px]">
+          {header}
+          <h2 id="github-title" className="font-display-xl mt-6 text-giant leading-[0.84]">
+            {chapter.title}
+          </h2>
+          <p className="mt-8 text-lg text-muted">{g.fallback}</p>
+          <div className="mt-6">{profile}</div>
+        </div>
       </section>
     );
   }
 
   const weekday = g.weekdays[data.mostActiveWeekday];
-  const summary = format(g.summary, {
-    total: data.total,
-    longest: data.longestStreak,
-    current: data.currentStreak,
-    weekday,
-  });
+  const summary = format(g.summary, { total: data.total, longest: data.longestStreak, current: data.currentStreak, weekday });
   const cellLabel = (d) => format(g.cell, { date: formatDay(d.date, lang), n: d.count });
   const stats = [
-    { label: g.total, value: data.total },
     { label: g.longestStreak, value: format(g.days, { n: data.longestStreak }) },
     { label: g.currentStreak, value: format(g.days, { n: data.currentStreak }) },
     { label: g.mostActiveDay, value: weekday },
   ];
 
   return (
-    <section aria-labelledby="github-telemetry-title">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h3 id="github-telemetry-title" className="text-2xl font-bold">{g.title}</h3>
-          <p className="mt-1 font-mono text-sm text-muted">@{site.githubUsername}</p>
-        </div>
-        {profile}
-      </div>
+    <section id="github" tabIndex={-1} data-theme="navy" aria-labelledby="github-title" className="theme-navy relative scroll-mt-0 overflow-clip bg-bg px-safe pt-24 pb-[calc(6rem+clamp(3rem,9vw,9rem))] text-text focus:outline-none sm:pt-36 sm:pb-[calc(9rem+clamp(3rem,9vw,9rem))]">
+      <div className="mx-auto max-w-[1600px]">
+        {header}
+        <h2 id="github-title" className="mt-4">
+          <CountUp value={data.total} locale={locale} className="font-display-xl block text-[clamp(6rem,27vw,26rem)] leading-[0.8] tabular-nums text-graphic" />
+          <span className="vf mt-4 block text-2xl leading-tight [--wght:650] sm:text-3xl">{g.eyebrow}</span>
+        </h2>
 
-      <dl className="mt-6 grid grid-cols-2 divide-line border-2 border-line-strong bg-surface lg:grid-cols-4 lg:divide-x">
-        {stats.map((s) => (
-          <div key={s.label} className="border-line p-4 [&:nth-child(-n+2)]:border-b lg:[&:nth-child(-n+2)]:border-b-0">
-            <dt className={monoLabel}>{s.label}</dt>
-            <dd className="mt-2 font-mono text-3xl font-medium text-text tabular-nums">{s.value}</dd>
-          </div>
-        ))}
-      </dl>
+        <dl className="mt-12 grid gap-y-6 border-t border-line pt-6 sm:grid-cols-3">
+          {stats.map((s) => (
+            <div key={s.label} className="sm:border-l sm:border-line sm:pl-6 sm:first:border-l-0 sm:first:pl-0">
+              <dt className={monoLabel}>{s.label}</dt>
+              <dd className="vf mt-1 text-3xl [--wght:700] sm:text-4xl">{s.value}</dd>
+            </div>
+          ))}
+        </dl>
 
-      <div className="mt-6 border-2 border-line-strong bg-surface">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
-          <div role="group" aria-label={g.toggleLabel} className="inline-flex border border-line-strong p-0.5">
-            {[
-              ["2d", g.view2d],
-              ["3d", g.view3d],
-            ].map(([key, label]) => (
-              <button
-                key={key}
-                type="button"
-                aria-pressed={view === key}
-                onClick={() => setView(key)}
-                className={`cursor-pointer px-3 py-1 font-mono text-xs transition-colors duration-150 ${
-                  view === key ? "bg-text text-bg" : "text-muted hover:text-text"
-                }`}
-              >
-                {label}
-              </button>
-            ))}
+        <div className="mt-14">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div role="group" aria-label={g.toggleLabel} className="flex gap-5 font-mono text-sm">
+              {[
+                ["2d", g.view2d],
+                ["3d", g.view3d],
+              ].map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  aria-pressed={view === key}
+                  onClick={() => setView(key)}
+                  className={`cursor-pointer py-1 underline-offset-[6px] transition-colors duration-150 ${view === key ? "text-text underline decoration-graphic decoration-2" : "text-muted hover:text-text"}`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <div aria-hidden="true" className="flex items-center gap-1.5 font-mono text-xs text-muted">
+              {g.less}
+              {LEVELS.map((c) => (
+                <span key={c} className="size-2.5" style={{ background: c }} />
+              ))}
+              {g.more}
+            </div>
           </div>
-          <div aria-hidden="true" className="flex items-center gap-1.5 font-mono text-xs text-muted">
-            {g.less}
-            {LEVELS.map((c) => (
-              <span key={c} className="size-2.5" style={{ background: c }} />
-            ))}
-            {g.more}
+          <div ref={scrollRef} className="mt-5 overflow-x-auto pb-2" data-lenis-prevent-horizontal="" tabIndex={0} role="region" aria-label={g.eyebrow}>
+            <div ref={waveRef}>
+              <div key={view} role="img" aria-label={summary} className="animate-fade-in">
+                {view === "2d" ? <Grid2D weeks={weeks} level={level} cellLabel={cellLabel} /> : <Iso3D weeks={weeks} level={level} cap={cap} cellLabel={cellLabel} />}
+              </div>
+            </div>
+          </div>
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-5">
+            <p className="font-mono text-xs text-muted">{data.maxDay.date ? format(g.busiestDay, { date: formatDay(data.maxDay.date, lang), n: data.maxDay.count }) : null}</p>
+            {profile}
           </div>
         </div>
-        <div ref={scrollRef} className="overflow-x-auto p-4" data-lenis-prevent-horizontal="">
-          <div ref={waveRef}>
-          <div key={view} role="img" aria-label={summary} className="animate-fade-in">
-            {view === "2d" ? (
-              <Grid2D weeks={weeks} level={level} cellLabel={cellLabel} />
-            ) : (
-              <Iso3D weeks={weeks} level={level} cap={cap} cellLabel={cellLabel} />
-            )}
-          </div>
-          </div>
-        </div>
-        <p className="border-t border-line px-4 py-3 font-mono text-xs text-muted">
-          {data.maxDay.date ? format(g.busiestDay, { date: formatDay(data.maxDay.date, lang), n: data.maxDay.count }) : null}
-        </p>
       </div>
-      <p className="sr-only">{summary}</p>
     </section>
   );
 }

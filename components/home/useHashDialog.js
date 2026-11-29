@@ -9,10 +9,12 @@ const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1
 // - Opened by a deep link (hash on load) → Close uses replaceState(#<slotId>) so the visitor stays on the site.
 // - popstate/hashchange to any other hash closes it; Forward to the hash reopens it.
 // - Native <dialog>: body scroll locked, Tab trapped, scroll position restored, focus back to the trigger.
-export function useHashDialog({ hash, slotId }) {
+// `triggerRef` (optional): an element outside the hook that gets focus back on close.
+export function useHashDialog({ hash, slotId, triggerRef: externalTrigger }) {
   const [open, setOpen] = useState(false);
   const dialogRef = useRef(null);
-  const triggerRef = useRef(null);
+  const ownTrigger = useRef(null);
+  const triggerRef = externalTrigger || ownTrigger;
   const ownEntry = useRef(false); // true when the hash entry was pushed by us (or by an in-page link)
 
   const openModal = useCallback(() => {

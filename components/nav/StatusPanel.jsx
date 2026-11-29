@@ -10,7 +10,7 @@ const toneOf = { online: "graphic", degraded: "warn", unknown: "muted" };
 const textOf = { online: "text-text font-medium", degraded: "text-warn", unknown: "text-muted" };
 
 // Availability + neverbux.com status. The status is fetched from our own /api/status
-// (server-side check, no CORS) the first time the drawer opens.
+// (server-side check, no CORS) the first time the menu opens.
 export default function StatusPanel({ active }) {
   const { t, lang } = useLang();
   const [target, setTarget] = useState(null); // null = not loaded yet
@@ -27,7 +27,7 @@ export default function StatusPanel({ active }) {
 
   const state = target?.state || "unknown";
   return (
-    <section aria-labelledby="status-title" className="theme-navy border-2 border-line-strong bg-bg p-4 text-text">
+    <section aria-labelledby="status-title" className="border-t border-line pt-4 text-text">
       <h3 id="status-title" className={monoLabel}>{t.drawer.statusTitle}</h3>
       <dl className="mt-3 space-y-2 font-mono text-sm">
         <div className="flex items-center justify-between gap-3">
