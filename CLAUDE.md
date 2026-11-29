@@ -101,6 +101,8 @@
 - [ ] **Izin klien NeverBux** (embed live preview + screenshot di `public/projects/`): belum dikonfirmasi Leon. Kalau tidak diizinkan: set `livePreview.enabled: false` di `data/projects.js` dan ganti/hapus screenshot NeverBux.
 - [ ] Reskin: contact form (mailto/WhatsApp) and phone/WhatsApp row were dropped to match the poster spec (email, copy, GitHub, LinkedIn, CV). Restore WhatsApp if Leon wants it.
 - [ ] Signal Lab (slot #04, unpublished) is hidden; it joins the work track once published (needs `oneLiner` + screenshots).
+- [ ] Lighthouse on production with an idle machine (or PageSpeed Insights once its daily quota resets): at release the local runs were slowed by other load (desktop perf 61–65, mobile 48–56; accessibility / best practices / SEO 100). Earlier idle-machine median on desktop: 92.
+- [ ] Watch for React hydration error #418 on production: seen twice right after the release deploy (while loading the NeverBux live preview), not reproducible in 10 later runs.
 - [x] v3: hero photo processed and live (duotone + halftone, avatar crop).
 - [x] v3: signature vectorized and live (draw-on in Contact).
 
