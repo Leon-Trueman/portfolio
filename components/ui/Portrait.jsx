@@ -2,33 +2,44 @@
 import { site } from "@/data";
 import { tr } from "@/lib/i18n";
 import { useLang } from "../LangProvider";
+import { HERO_SIZES, heroSrcSet } from "@/lib/hero";
 
-// Hero portrait: site.heroPhoto as a navy/orange duotone (grayscale photo, navy shadows, orange
-// highlights, masked by the cutout itself), or an abstract half-body silhouette when there is no photo.
-// `crop="avatar"`: head-and-shoulders crop for the round contact avatar.
+// Hero portrait: site.heroPhoto, already processed into a navy/orange duotone with a halftone screen and a
+// transparent background (scripts/process-hero.mjs), or an abstract half-body silhouette when there is none.
+// `crop="avatar"`: the square head-and-shoulders crop for the round contact avatar.
 export default function Portrait({ crop = "full", className = "", priority = false, decorative = false }) {
   const { lang, t } = useLang();
   const photo = site.heroPhoto;
 
-  if (photo) {
-    const avatar = crop === "avatar";
+  if (photo && crop === "avatar" && photo.avatar) {
+    const { base, size } = photo.avatar;
     return (
-      <div
-        className={`duotone ${className}`}
-        style={{ "--duo-mask": `url(${photo.src})` }}
-        role={decorative ? "presentation" : undefined}
-      >
+      <picture>
+        <source srcSet={`${base}.avif`} type="image/avif" />
+        <img src={`${base}.webp`} width={size} height={size} alt={decorative ? "" : tr(photo.alt, lang)} loading="lazy" decoding="async" className={`object-cover ${className}`} />
+      </picture>
+    );
+  }
+
+  if (photo) {
+    const largest = Math.max(...photo.sources);
+    return (
+      <picture>
+        <source srcSet={heroSrcSet(photo, "avif")} sizes={HERO_SIZES} type="image/avif" />
         <img
-          src={photo.src}
+          src={`${photo.base}-${largest}.webp`}
+          srcSet={heroSrcSet(photo, "webp")}
+          sizes={HERO_SIZES}
           width={photo.width}
           height={photo.height}
           alt={decorative ? "" : tr(photo.alt, lang)}
           loading={priority ? "eager" : "lazy"}
           fetchPriority={priority ? "high" : undefined}
           decoding="async"
-          className={avatar ? "h-full w-full scale-[1.9] object-cover object-[50%_8%]" : "block h-full w-full object-contain object-bottom"}
+          // The photo is cut at its left/right edges: fade the shoulders out instead of a hard vertical edge.
+          className={`object-contain object-bottom [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)] ${className}`}
         />
-      </div>
+      </picture>
     );
   }
 

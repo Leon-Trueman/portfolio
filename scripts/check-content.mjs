@@ -161,15 +161,19 @@ thesis.facts?.forEach((x) => (isEmpty(x.formula) || !bothLangs(x.label)) && fail
   if (!thesis.architecture?.flow?.length) fail("thesis.architecture.flow is empty");
 }
 
-// 6c. Hero photo (optional): the file must exist in public/ and the alt text must be bilingual.
+// 6c. Hero photo (optional): every generated file exists in public/ and the alt text is bilingual.
 if (site.heroPhoto != null) {
   const hp = site.heroPhoto;
-  if (typeof hp.src !== "string" || !hp.src.startsWith("/")) fail("site.heroPhoto.src must be a path in public/, e.g. /photos/leon-hero.png");
-  else {
+  const files = [
+    ...(hp.sources || []).flatMap((w) => [`${hp.base}-${w}.avif`, `${hp.base}-${w}.webp`]),
+    ...(hp.avatar ? [`${hp.avatar.base}.avif`, `${hp.avatar.base}.webp`] : []),
+  ];
+  if (typeof hp.base !== "string" || !hp.base.startsWith("/") || !files.length) fail("site.heroPhoto needs base (path in public/) and sources (widths)");
+  for (const f of files) {
     try {
-      statSync(join(root, "public", hp.src));
+      statSync(join(root, "public", f));
     } catch {
-      fail(`site.heroPhoto.src: public${hp.src} does not exist`);
+      fail(`site.heroPhoto: public${f} does not exist (run scripts/process-hero.mjs)`);
     }
   }
   if (!bothLangs(hp.alt)) fail("site.heroPhoto.alt must have en and id");

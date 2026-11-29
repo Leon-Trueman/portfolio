@@ -67,7 +67,7 @@ export default function Contact() {
         <div className="mt-8 grid items-end gap-10 lg:grid-cols-12">
           <div className="lg:col-span-8">
             <div className="flex items-center gap-5">
-              <div className="size-20 shrink-0 overflow-hidden rounded-full bg-blaze sm:size-28">
+              <div className="size-20 shrink-0 overflow-hidden rounded-full bg-surface-2 ring-1 ring-line sm:size-28">
                 <Portrait crop="avatar" decorative className="h-full w-full" />
               </div>
               <span className="h-px flex-1 bg-line" aria-hidden="true" />
@@ -117,7 +117,7 @@ export default function Contact() {
               {c.localTime} · {site.city} · {site.utcOffset}
               <LocalClock timeZone={site.timeZone} className="mt-1 block text-2xl text-text" />
             </p>
-            <Signature className="h-20 w-auto max-w-[14rem] sm:h-24" />
+            <Signature className="h-24 w-auto max-w-[16rem] sm:h-32" />
           </div>
         </div>
       </div>

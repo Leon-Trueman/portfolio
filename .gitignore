@@ -6,5 +6,8 @@ out
 .env*.local
 .env
 
-# Original signature photo (only the vectorized paths in data/signature.js are committed)
+# Original photos (only the processed files are committed: leon-hero-*.avif/webp, leon-avatar-*, data/signature.js)
+public/photos/leon-hero.png
 public/photos/leon-signature.png
+public/photos/leon-signature.jpeg
+public/photos/leon-signature.jpg

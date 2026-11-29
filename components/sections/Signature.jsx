@@ -39,10 +39,12 @@ export default function Signature({ className = "" }) {
   }, []);
 
   if (!signature) return null;
+  // Outline stroke ≈ 1.5px at the rendered size, expressed in viewBox units.
+  const strokeWidth = (Number(signature.viewBox.split(" ")[2]) / 150).toFixed(1);
   return (
     <svg ref={ref} viewBox={signature.viewBox} aria-hidden="true" focusable="false" className={className}>
       {signature.paths.map((d, i) => (
-        <path key={i} d={d} className="fill-graphic stroke-graphic" fillRule="evenodd" strokeWidth="1.5" strokeLinejoin="round" />
+        <path key={i} d={d} className="fill-graphic stroke-graphic" fillRule="evenodd" strokeWidth={strokeWidth} strokeLinejoin="round" />
       ))}
     </svg>
   );

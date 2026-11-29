@@ -102,7 +102,7 @@ export default function Hero() {
     </div>
   );
 
-  const layer = "font-display-xl pointer-events-none absolute inset-x-0 top-[47%] overflow-clip text-mega text-cream select-none motion-reduce:hidden sm:top-[27%]";
+  const layer = "font-display-xl pointer-events-none absolute inset-x-0 top-[71%] overflow-clip text-mega text-cream select-none motion-reduce:hidden sm:top-[44%]";
 
   return (
     <section
@@ -132,12 +132,12 @@ export default function Hero() {
       </p>
 
       {/* Portrait: medium size, anchored to the bottom */}
-      <div className="absolute bottom-0 left-1/2 z-10 h-[64svh] max-h-[760px] w-auto -translate-x-1/2 aspect-[400/480] sm:h-[72svh]">
+      <div className={`absolute bottom-0 left-1/2 z-10 h-[64svh] max-h-[760px] w-auto -translate-x-1/2 sm:h-[72svh] ${site.heroPhoto ? "aspect-[3/4]" : "aspect-[400/480]"}`}>
         <Portrait priority className="h-full w-full" />
       </div>
 
       {/* In front of the portrait: only the lower part of the letters */}
-      <div aria-hidden="true" className={`${layer} z-20 [clip-path:inset(56%_0_0_0)]`}>
+      <div aria-hidden="true" className={`${layer} z-20 [clip-path:inset(70%_0_0_0)]`}>
         {track(frontRef)}
       </div>
 

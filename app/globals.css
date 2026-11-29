@@ -281,32 +281,6 @@
     margin-bottom: -0.08em;
   }
 
-  /* ---- Hero duotone: grayscale photo, navy shadows, orange highlights. */
-  .duotone {
-    position: relative;
-    isolation: isolate;
-  }
-  .duotone img {
-    filter: grayscale(1) contrast(1.15);
-  }
-  .duotone::before,
-  .duotone::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    -webkit-mask: var(--duo-mask) center / contain no-repeat;
-    mask: var(--duo-mask) center / contain no-repeat;
-  }
-  .duotone::before {
-    background: var(--color-navy);
-    mix-blend-mode: lighten;
-  }
-  .duotone::after {
-    background: var(--color-blaze);
-    mix-blend-mode: darken;
-  }
-
   /* ---- GitHub cells pop in as a wave from the oldest to the newest week. */
   [data-wave="off"] .wave-cell {
     opacity: 0;
