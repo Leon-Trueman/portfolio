@@ -57,7 +57,6 @@ export const en = {
     immediately: "Immediately",
     from: "From {date}",
     localTime: "Local time",
-    scroll: "Scroll",
   },
 
   work: {

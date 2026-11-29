@@ -57,7 +57,6 @@ export const id = {
     immediately: "Segera",
     from: "Mulai {date}",
     localTime: "Waktu lokal",
-    scroll: "Gulir",
   },
 
   work: {

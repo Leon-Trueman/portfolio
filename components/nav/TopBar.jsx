@@ -59,7 +59,7 @@ export default function TopBar() {
             aria-label={t.drawer.open}
             className="inline-flex h-10 cursor-pointer items-center gap-2 border-2 border-text px-3 font-mono text-sm uppercase tracking-wider text-text transition-colors duration-150 hover:bg-text hover:text-bg [&_svg]:size-[18px]"
           >
-            <span aria-hidden="true">{t.drawer.menu}</span>
+            <span aria-hidden="true" className="hidden sm:inline">{t.drawer.menu}</span>
             <MenuIcon />
           </button>
         </Container>
