@@ -58,8 +58,8 @@ export default function RootLayout({ children }) {
     // suppressHydrationWarning: the inline scripts set html[lang], data-lang-pending and data-boot before hydration.
     <html lang="en" className={`${archivo.variable} ${jetbrainsMono.variable} ${notoJa.variable} ${notoKo.variable} ${notoZh.variable}`} suppressHydrationWarning>
       <head>
-        {/* Before first paint: the language (saved choice → browser languages → English) and whether the
-            preloader shows (first visit of the session, motion OK). */}
+        {/* Before first paint: a saved Indonesian choice (otherwise English) and whether the preloader shows
+            (first visit of the session, motion OK). */}
         <script dangerouslySetInnerHTML={{ __html: langScript }} />
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />
       </head>

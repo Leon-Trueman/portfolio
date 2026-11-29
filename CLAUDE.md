@@ -72,7 +72,7 @@
 - Preloader: greetings in seven languages — Halo (id) → Hello (en) → Hola (es) → Hallo (de) → こんにちは (ja) → 안녕하세요 (ko) → 你好 (zh), each with its `lang` — first one 0.5 s, the others 0.25 s (≈ 2 s), then the curtain rises; once per session (`sessionStorage` key `leon-boot`, decided by an inline `<head>` script before first paint), skippable by click or any key, never with reduced motion. The page is always rendered behind it.
 
 ## Language
-- Initial language (`lib/lang-detect.js`): saved choice (`localStorage` "lang", try/catch) → Indonesian when `navigator.languages` has an `id` locale → English. The inline `<head>` script sets `<html lang>` before first paint and, for a non-English start, `html[data-lang-pending]` hides the page until `LangProvider` switches the server-rendered English in a layout effect (no flash; CSS safety net reveals it after 2.5 s). A manual switch (EN | ID) is stored.
+- Language: **always English on the first visit** (the browser language is not used). The EN | ID toggle stores the choice in `localStorage` "lang" (try/catch) and it is used on later visits (`lib/lang-detect.js`). Only for a saved "id", the inline `<head>` script sets `<html lang="id">` and `html[data-lang-pending]` hides the page until `LangProvider` switches the server-rendered English in a layout effect (no flash of the wrong language; CSS safety net reveals it after 2.5 s). Without a saved "id" nothing is hidden.
 - EN/ID are both REQUIRED. All user-visible text comes from `data/` via `useLang()`. No hardcoded copy in components.
 - Every new piece of content is written in `en` and `id` at the same time.
 

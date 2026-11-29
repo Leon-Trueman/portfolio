@@ -261,8 +261,8 @@
     overflow: hidden;
   }
 
-  /* ---- Language: until React has switched the server-rendered English to the visitor's language, the page
-     stays hidden (the preloader overlay may show). Safety net: visible after 2.5 s even if JS never runs. */
+  /* ---- Saved Indonesian choice only: until React has switched the server-rendered English, the page stays
+     hidden (the preloader overlay may show). Safety net: visible after 2.5 s even if JS never runs. */
   html[data-lang-pending] body > :not(.boot-overlay),
   html[data-lang-pending] .boot-overlay [data-i18n] {
     visibility: hidden;
