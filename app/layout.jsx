@@ -38,12 +38,18 @@ export const metadata = {
   title: { default: `${site.name} | ${copy.en.role}`, template: `%s | ${site.shortName}` },
   description: `${copy.en.headline} ${copy.en.intro}`,
   metadataBase: new URL(site.url),
+  alternates: { canonical: "/" },
+  // og:image / twitter:image come from app/opengraph-image.png (+ .alt.txt), built by scripts/build-og.mjs.
   openGraph: {
     title: `${site.name} | ${copy.en.role}`,
     description: copy.en.headline,
+    url: site.url,
+    siteName: site.name,
     type: "website",
     locale: "en_US",
+    alternateLocale: ["id_ID"],
   },
+  twitter: { card: "summary_large_image", title: `${site.name} | ${copy.en.role}`, description: copy.en.headline },
 };
 
 export const viewport = {

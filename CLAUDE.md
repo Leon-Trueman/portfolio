@@ -4,7 +4,7 @@
 - Personal portfolio of **Leon Trueman Tambunan**, Web Developer (Laravel/PHP/MySQL), S1 Sistem Informasi graduate, Universitas Gunadarma 2026.
 - Live: https://leon-trueman.vercel.app · Repo: `Leon-Trueman/portfolio` · Legacy snapshot: tag `v1-legacy`.
 - Stack: Next.js 15 App Router, React 19, JavaScript (`.jsx`, no TypeScript, no `src/`), Tailwind CSS v4, GSAP 3 (ScrollTrigger, SplitText, ScrambleText — all free since 3.13, no extra package) and Lenis (pinned exact versions). Technical reference for the motion: public repo `Leon-Trueman/messi-tribute` (horizontal pinned scroll, GSAP + Lenis).
-- Deploy: Vercel, auto-deploy from GitHub. Branch `revamp` (poster series) and branch **`v3`** (current redesign, "type in motion") get preview URLs automatically. `main` is not touched until Leon decides.
+- Deploy: Vercel, auto-deploy from GitHub. **`main` = production** (v3 "type in motion", merged in Phase 9). Branches `v3` and `revamp` (poster series) keep preview URLs.
 - Commands: `npm run dev`, `npm run build`, `npm run start`, `npm run check:content`.
 - Path alias: `@/*` → repo root (`jsconfig.json`).
 - CSS: `app/globals.css` only — palette + semantic `@theme` tokens, section themes (`.theme-cream` / `-navy` / `-glacier`), registered custom properties `--wght` / `--wdth` / `--fill` (`@property`, so they transition/tween), utilities `vf` (variable axes from `--wght`/`--wdth`), `font-display-xl`, `text-outline`, `px-safe`, components `.fill-wipe` (outline → solid), `.split-mask`, `.boot-overlay`, GitHub wave, signature drawing, `overlay-in` keyframes, Lenis CSS. No CSS smooth scrolling. No `tailwind.config.js`.
@@ -32,6 +32,7 @@
 - **`GITHUB_TOKEN` (env):** fine-grained, read-only, in `.env.local` (git-ignored via `.env*.local` / `.env`) and in Vercel env vars. Read ONLY in `lib/github.js` (server), called from `app/page.jsx` with `next: { revalidate: 21600 }` (page is ISR, 6 h). Never `NEXT_PUBLIC_`, never logged, never passed to the client — only the computed summary (`total`, `longestStreak`, `currentStreak`, `mostActiveWeekday`, `weekdayTotals`, `maxDay`, `weeks`) is. Missing token / API error → `null` → fallback. Leak check: `grep` `.next/static` for `GITHUB_TOKEN` and `github_pat_` must be empty.
 - `site.availableFrom`: ISO month or `null` (= "Immediately" / "Segera").
 - `app/api/status/route.js`: server-side check of `site.statusTargets` (5 s timeout, `revalidate = 300`). Response `{ targets: [{ id, state, httpStatus, latencyMs, checkedAt }] }`; state `online` / `degraded` / `unknown`. Never throws.
+- SEO / sharing: `metadata` in `app/layout.jsx` (title, description, `alternates.canonical` "/" → https://leon-trueman.vercel.app, Open Graph + Twitter card); `app/opengraph-image.png` (1200×630) + `.alt.txt` built by `scripts/build-og.mjs` (Playwright from `TOOLS_DIR`, rendered with the site fonts, portrait and logo); `app/robots.js` (`/robots.txt`, disallows `/_dev/` and `/api/`) and `app/sitemap.js`.
 - Dev-only test page: `/_dev/grid` lives in `app/%5Fdev/grid/` (tokens + the GitHub section with mock data). Returns 404 in production.
 - `package.json` has `"type": "module"` (so Node scripts can import `data/`). `overrides.postcss` pins Next's bundled postcss to the patched version.
 
@@ -83,28 +84,25 @@
 - Back button (Phase 5b): opening with the button → `history.pushState(#case-neverbux)`; Close/Esc on that entry → `history.back()` (the `popstate` handler closes the dialog). Opened by a deep link (or the redirect) → Close/Esc → `history.replaceState(#neverbux)` so the visitor never leaves the site. `popstate`/`hashchange` to any other hash closes the modal; Forward to `#case-neverbux` reopens it. Scroll position is restored exactly and focus returns to the trigger.
 - Thesis technical doc = modal on `/` (Phase 6): **`/#case-thesis` opens it**, `/#planet-cellular` only scrolls; same Back-button rules as the NeverBux modal (Close on a deep link → `replaceState(#planet-cellular)`).
 - **No `/work/planet-cellular` page.**
-- Legacy routes redirect via `next.config.mjs` (307 until Phase 9, then permanent):
+- Legacy routes redirect via `next.config.mjs`, **permanent (308)** since Phase 9; the browser keeps the destination #hash:
   - `/about` → `/#stack`
   - `/contact` → `/#contact`
   - `/projects` → `/#work`
   - `/projects/neverbux` → `/#case-neverbux` (opens the case study; the old URL was the case-study page)
   - `/projects/planet-cellular` → `/#work`
-- Verified in Phase 3: the hash survives the 307 in the browser and lands on the target (scroll-margin offsets the sticky top bar), so no client-side `?to=` fallback is needed.
+- Verified in Phase 3 (307) and Phase 9 (308): the hash survives the redirect and lands on the target, so no client-side `?to=` fallback is needed.
 
 ## Planned upkeep
 - Phase 1: update `next` to the latest 15.x patch, run `npm audit`, report results. Never run `npm audit fix --force`.
 
 ## Pending (needs Leon)
-- [ ] `/projects/planet-cellular` still redirects to `/#work`; could point to `/#case-thesis` (like the NeverBux redirect) if Leon wants.
+- [ ] `/projects/planet-cellular` redirects to `/#work` and `/about` to `/#stack` (permanent 308 now). They could point to `/#case-thesis` and `/#about` if Leon wants; browsers cache 308s, so decide before sharing links widely.
 - [ ] Thesis repo `web-celullar-new`: `AIStockMonitoringService.php` is unused (dead code) and `RunAIAnalysis` is not queued; the thesis appendix (L-10/L-11) describes them differently. Leon decides whether to clean up the repo; the portfolio documents what runs.
-- [ ] Izin klien untuk embed NeverBux: belum dikonfirmasi Leon. Kalau tidak diizinkan, set `livePreview.enabled: false` di `data/projects.js`.
-- [ ] v3: `/about` still redirects to `/#stack`; v3 has an `#about` section (and education in `#journey`). Switch if Leon wants.
+- [ ] **Izin klien NeverBux** (embed live preview + screenshot di `public/projects/`): belum dikonfirmasi Leon. Kalau tidak diizinkan: set `livePreview.enabled: false` di `data/projects.js` dan ganti/hapus screenshot NeverBux.
 - [ ] Reskin: contact form (mailto/WhatsApp) and phone/WhatsApp row were dropped to match the poster spec (email, copy, GitHub, LinkedIn, CV). Restore WhatsApp if Leon wants it.
 - [ ] Signal Lab (slot #04, unpublished) is hidden; it joins the work track once published (needs `oneLiner` + screenshots).
 - [x] v3: hero photo processed and live (duotone + halftone, avatar crop).
 - [x] v3: signature vectorized and live (draw-on in Contact).
-- [ ] v3: the NeverBux screenshot in `public/projects/` shows the client's live site; same pending client permission as the embed.
-- [ ] Messi Tribute live headers could not be fetched from the build sandbox (proxy); the repo's `vercel.json` allows the portfolio origin. Check `/api/frame-check?slug=messi-tribute` on production.
 
 ## Content facts (do not change without Leon's permission)
 - **NeverBux** (https://neverbux.com): Robux top-up website for a client, freelance since Sep 2026. **The client's location is NOT shown anywhere on the web** (Leon's decision, Phase 5b). Stack: Laravel, Blade, Alpine.js, MySQL, Midtrans Snap (QRIS), Roblox Public API. Payment gateway: Midtrans Payment Gateway (QRIS via Snap API) — Production Approved & Live. Features: Roblox account lookup; server-side pricing + 0.9% platform fee + time-limited promo codes; QRIS payment via Midtrans Snap; payment notification (webhook) with signature_key verification + idempotent processing; order tracking; role-based admin panel (Owner/Admin) with revenue dashboard. **Do NOT write that this project was built solo** (not confirmed).
@@ -162,7 +160,7 @@ All visible text comes from `data/` in EN and ID. Do not copy third-party visual
 - [x] 5 — NeverBux case study (modal, Snap sequence diagram, deep link `#case-neverbux`; 5b: Back button, redirect to the modal, copy fixes)
 - [x] 6 — Thesis technical doc (`#case-thesis`, verified against the thesis code) + slots #02–#04 as "In development" cards
 - [ ] 7 — Creative Coding, separate repos. Interactive full-viewport (100vh) pieces with no form inputs: #02 Mission Menu (live); #03 Messi Tribute (live); #04 Signal Lab — Web Audio / shader (`published: false`, no modules yet; add real modules on both sides when publishing).
-  - **Slot #03 = Messi Tribute (live, 2026-11):** unofficial interactive fan tribute (stats shown only when two independent sources agree, scroll animation, Three.js ball, illustrative Canvas shot map), https://lionel-messi-10-chi.vercel.app, repo `Leon-Trueman/messi-tribute` (Vite + React 18 + JavaScript + Tailwind 4, GSAP/ScrollTrigger, Lenis, Framer Motion, Three.js). Built on FerrelHD/leclerc-redline base code **with permission**; design and content fully replaced. Modules: `react`, `javascript`, `tailwind`, `vite`, `gsap`, `lenis`, `framer-motion`, `threejs`, `canvas`, `git-github` (both sides; category `motion` added). Its `vercel.json` sends CSP `frame-ancestors 'self' https://leon-trueman.vercel.app http://localhost:3000` → frame-check `true` for `site.url` (Vercel preview URLs of the portfolio are not in the list, so the iframe is refused there). Summary must keep the "base code from FerrelHD/leclerc-redline, with permission" credit and shows no trophy numbers.
+  - **Slot #03 = Messi Tribute (live, 2026-11):** unofficial interactive fan tribute (stats shown only when two independent sources agree, scroll animation, Three.js ball, illustrative Canvas shot map), https://lionel-messi-10-chi.vercel.app, repo `Leon-Trueman/messi-tribute` (Vite + React 18 + JavaScript + Tailwind 4, GSAP/ScrollTrigger, Lenis, Framer Motion, Three.js). Built on FerrelHD/leclerc-redline base code **with permission**; design and content fully replaced. Modules: `react`, `javascript`, `tailwind`, `vite`, `gsap`, `lenis`, `framer-motion`, `threejs`, `canvas`, `git-github` (both sides; category `motion` added). Its `vercel.json` sends CSP `frame-ancestors 'self' https://leon-trueman.vercel.app https://*.vercel.app http://localhost:3000` (production and preview URLs of the portfolio can frame it). Summary must keep the "base code from FerrelHD/leclerc-redline, with permission" credit and shows no trophy numbers.
   - Replaced: System Architecture Flow (planned slot #03, never published) was removed from the data for Messi Tribute.
   - **Slot #02 = Mission Menu (live, 2026-11):** game-menu style interactive portfolio (Missions, Skills, About, Comms), https://mission-menu.vercel.app, repo `Leon-Trueman/mission-menu` (Vite + React 18 + TypeScript + Tailwind 3, synthesized Web Audio sounds). Built on FerrelHD/Persona base code **with the owner's permission**; all third-party assets (art, video, audio, commercial fonts, names) removed and absent from git history; design, content, and audio fully replaced. No license set (base code by FerrelHD). Modules: `react`, `typescript`, `tailwind`, `web-audio`, `vite`, `git-github` (both sides). CSP `frame-ancestors` allows the portfolio origin; `/api/frame-check?slug=mission-menu` → embeddable. Summary must keep the "base code from FerrelHD/Persona, with permission" credit.
   - Archived: Ledger Stream (both the v1 double-entry feed, repo `Leon-Trueman/ledger-stream`, and the planned webhook/idempotency concept). Not shown on the web.
@@ -170,4 +168,4 @@ All visible text comes from `data/` in EN and ID. Do not copy third-party visual
 - [x] Reskin "Leon, a poster series" (between 7 and 8): light palette, six posters, GSAP/ScrollTrigger + Lenis scroll motion, self-hosted Archivo + JetBrains Mono.
 - [x] v3 "Type in motion" (branch `v3`): all visual components rebuilt, typographic motion, preloader "Halo · Hello", full-screen menu + curtain, project overlay, screenshots.
 - [x] 8 — Motion (the preloader came with v3)
-- [ ] 9 — QA & release
+- [x] 9 — QA & release (2026-11-29): Playwright QA (56 checks: preloader, overlays + deep links + Back, case study / thesis doc, live previews, stack, journey, GitHub, contact Gmail/mailto/copy, signature, menu + curtain, EN|ID, CV download), axe WCAG 2.1 AA on page/dialogs/menu (EN, ID, 390, motion), keyboard (skip link, visible focus on every stop, menu trap), links, no horizontal scroll at 390/1280/1920 (+ reduced motion), meta/OG/canonical, redirects 308; `v3` merged into `main` (fast-forward) and deployed to production.

@@ -103,9 +103,9 @@ export default function Stack() {
           {/* Hover info + filter result */}
           <aside className="lg:col-span-4">
             <div className="lg:sticky lg:top-[calc(var(--topbar-h)+1.5rem)]">
-              <div aria-hidden="true" className="min-h-[5.5rem] border-t border-text pt-4">
+              <div aria-hidden="true" className="border-t border-text pt-4">
                 <p className={monoLabel}>{s.usedIn}</p>
-                <p key={hovered || "none"} className="vf mt-2 animate-fade-in text-2xl leading-tight [--wght:700]">
+                <p key={hovered || "none"} className="vf mt-2 line-clamp-2 h-[2.5em] animate-fade-in text-2xl leading-[1.25] [--wght:700]">
                   {hovered ? (hoverProjects.length ? hoverProjects.map((p) => tr(p.title, lang)).join(" · ") : s.trainingOnly) : "—"}
                 </p>
               </div>
