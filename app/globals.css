@@ -1,26 +1,37 @@
 @import "tailwindcss";
 
 /* ============================================================
-   DESIGN TOKENS — Dark Swiss Grid / Financial Telemetry.
-   Components use these through Tailwind classes only (no hex in components).
+   DESIGN TOKENS — "Leon, a poster series".
+   The palette below is the ONLY place with hex values. Components use the
+   semantic tokens (bg, text, muted, line, accent, ...) through Tailwind classes;
+   each poster switches them with a theme class (.theme-cream / -navy / -glacier / -orange).
    ============================================================ */
-@theme inline static {
-  /* Colors */
-  --color-bg: #0b0d10;
-  --color-surface: #111418;
-  --color-surface-2: #161a20;
-  --color-line: #1f242b;
-  --color-line-strong: #2a313a;
-  --color-text: #e6e9ee;
-  --color-muted: #8a94a3;
-  --color-accent: #10b981;
-  --color-accent-soft: rgb(16 185 129 / 0.12);
-  /* Telemetry status only: up / warn / down */
-  --color-warn: #f59e0b;
-  --color-danger: #f43f5e;
+@theme static {
+  /* Palette */
+  --color-navy: #0b2639; /* Midnight Navy: main text, dark blocks */
+  --color-blaze: #f24e24; /* Blaze Orange: big type, big blocks, graphics (never small text) */
+  --color-glacier: #aacfdf; /* Glacier Blue: secondary blocks */
+  --color-cream: #f0eedf; /* Vintage Cream: main background */
+  --color-ember: #b83a12; /* Dark orange: small text / links on cream (4.9:1) */
 
-  /* Fonts (CSS variables come from next/font in app/layout.jsx) */
-  --font-display: var(--font-space-grotesk), system-ui, sans-serif;
+  /* Semantic tokens. Default = cream theme; overridden by the theme classes below. */
+  --color-bg: var(--color-cream);
+  --color-surface: color-mix(in oklab, var(--color-navy) 5%, var(--color-cream));
+  --color-surface-2: color-mix(in oklab, var(--color-navy) 10%, var(--color-cream));
+  --color-line: color-mix(in oklab, var(--color-navy) 22%, var(--color-cream));
+  --color-line-strong: var(--color-navy);
+  --color-text: var(--color-navy);
+  --color-muted: color-mix(in oklab, var(--color-navy) 76%, var(--color-cream));
+  --color-accent: var(--color-ember);
+  --color-accent-soft: color-mix(in oklab, var(--color-ember) 12%, var(--color-cream));
+  --color-graphic: var(--color-blaze);
+  --color-warn: var(--color-ember);
+  --color-danger: var(--color-ember);
+  --color-focus: var(--color-navy);
+
+  /* Fonts (self-hosted with next/font/local in app/layout.jsx) */
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
+  --font-display: var(--font-archivo), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 
   /* Type scale */
@@ -35,24 +46,28 @@
   --text-xl: 1.375rem;
   --text-xl--line-height: 1.35;
   --text-2xl: 1.75rem;
-  --text-2xl--line-height: 1.2;
-  --text-2xl--letter-spacing: -0.01em;
-  /* Display sizes: tight leading, slight negative tracking */
+  --text-2xl--line-height: 1.15;
+  --text-2xl--letter-spacing: -0.02em;
   --text-3xl: 2.25rem;
-  --text-3xl--line-height: 1.1;
-  --text-3xl--letter-spacing: -0.015em;
+  --text-3xl--line-height: 1.05;
+  --text-3xl--letter-spacing: -0.03em;
   --text-4xl: 3rem;
-  --text-4xl--line-height: 1.05;
-  --text-4xl--letter-spacing: -0.02em;
-  --text-5xl: 4rem;
-  --text-5xl--line-height: 1.02;
-  --text-5xl--letter-spacing: -0.025em;
-  --text-6xl: 5.5rem;
-  --text-6xl--line-height: 1;
-  --text-6xl--letter-spacing: -0.03em;
+  --text-4xl--line-height: 1;
+  --text-4xl--letter-spacing: -0.035em;
+  /* Poster display sizes (fluid, never wider than the viewport) */
+  /* Hero name: sized from its container (cqw) so "TRUEMAN" never overflows, and from the height. */
+  --text-poster-xl: clamp(3.25rem, min(17cqw, 31svh), 20rem);
+  --text-poster-xl--line-height: 0.8;
+  --text-poster-lg: clamp(3.25rem, 11vw, 12rem);
+  --text-poster-lg--line-height: 0.82;
+  --text-poster-md: clamp(2.75rem, 6.6vw, 7.5rem);
+  --text-poster-md--line-height: 0.84;
+  --text-poster-email: clamp(1.75rem, 9.4vw, 11.5rem);
+  --text-poster-email--line-height: 0.9;
 
-  /* UI feedback motion (≤ 250ms). Disabled by the reduced-motion rule in the base layer. */
+  /* UI feedback motion (≤ 250ms). Off with prefers-reduced-motion (base layer). */
   --animate-fade-in: fade-in 200ms ease-out both;
+  --animate-slot-in: slot-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   @keyframes fade-in {
     from {
       opacity: 0;
@@ -63,6 +78,26 @@
       transform: none;
     }
   }
+  /* A rack module sliding into its unit. */
+  @keyframes slot-in {
+    from {
+      transform: translateX(-32px);
+      clip-path: inset(0 0 0 100%);
+    }
+    to {
+      transform: none;
+      clip-path: inset(0 0 0 0);
+    }
+  }
+}
+
+/* Giant poster type: heavy, slightly expanded grotesk with tight tracking. */
+@utility font-poster {
+  font-family: var(--font-display);
+  font-weight: 850;
+  font-stretch: 112%;
+  letter-spacing: -0.055em;
+  text-transform: uppercase;
 }
 
 /* Side padding that respects device safe areas (notches). */
@@ -74,37 +109,110 @@
 @layer base {
   :root {
     --gutter-x: 1rem;
+    --topbar-h: 4rem;
   }
   @media (width >= 48rem) {
-    :root { --gutter-x: 1.5rem; }
+    :root {
+      --gutter-x: 1.5rem;
+    }
   }
   @media (width >= 64rem) {
-    :root { --gutter-x: 2rem; }
+    :root {
+      --gutter-x: 2.5rem;
+    }
+  }
+
+  /* ---- Poster themes. Contrast (WCAG):
+     cream:   text navy 13.3:1 · muted 6.4:1 · accent ember 4.9:1
+     navy:    text cream 13.3:1 · muted glacier 9.4:1 · accent glacier · blaze only ≥ 24px bold / graphics (4.4:1)
+     glacier: text navy 9.4:1 · muted 5.8:1 · accent navy
+     orange:  navy on blaze is 4.4:1 → ONLY ≥ 24px bold type and graphics directly on it;
+              small text sits on a .theme-cream or .theme-navy panel. */
+  .theme-cream {
+    --color-bg: var(--color-cream);
+    --color-surface: color-mix(in oklab, var(--color-navy) 5%, var(--color-cream));
+    --color-surface-2: color-mix(in oklab, var(--color-navy) 10%, var(--color-cream));
+    --color-line: color-mix(in oklab, var(--color-navy) 22%, var(--color-cream));
+    --color-line-strong: var(--color-navy);
+    --color-text: var(--color-navy);
+    --color-muted: color-mix(in oklab, var(--color-navy) 76%, var(--color-cream));
+    --color-accent: var(--color-ember);
+    --color-accent-soft: color-mix(in oklab, var(--color-ember) 12%, var(--color-cream));
+    --color-graphic: var(--color-blaze);
+    --color-warn: var(--color-ember);
+    --color-danger: var(--color-ember);
+    --color-focus: var(--color-navy);
+  }
+  .theme-navy {
+    --color-bg: var(--color-navy);
+    --color-surface: color-mix(in oklab, var(--color-cream) 6%, var(--color-navy));
+    --color-surface-2: color-mix(in oklab, var(--color-cream) 11%, var(--color-navy));
+    --color-line: color-mix(in oklab, var(--color-cream) 20%, var(--color-navy));
+    --color-line-strong: color-mix(in oklab, var(--color-cream) 55%, var(--color-navy));
+    --color-text: var(--color-cream);
+    --color-muted: var(--color-glacier);
+    --color-accent: var(--color-glacier);
+    --color-accent-soft: color-mix(in oklab, var(--color-glacier) 16%, var(--color-navy));
+    --color-graphic: var(--color-blaze);
+    --color-warn: var(--color-blaze);
+    --color-danger: var(--color-blaze);
+    --color-focus: var(--color-blaze);
+  }
+  .theme-glacier {
+    --color-bg: var(--color-glacier);
+    --color-surface: color-mix(in oklab, var(--color-navy) 6%, var(--color-glacier));
+    --color-surface-2: color-mix(in oklab, var(--color-navy) 12%, var(--color-glacier));
+    --color-line: color-mix(in oklab, var(--color-navy) 28%, var(--color-glacier));
+    --color-line-strong: var(--color-navy);
+    --color-text: var(--color-navy);
+    --color-muted: color-mix(in oklab, var(--color-navy) 82%, var(--color-glacier));
+    --color-accent: var(--color-navy);
+    --color-accent-soft: color-mix(in oklab, var(--color-navy) 10%, var(--color-glacier));
+    --color-graphic: var(--color-navy);
+    --color-warn: var(--color-navy);
+    --color-danger: var(--color-navy);
+    --color-focus: var(--color-navy);
+  }
+  .theme-orange {
+    --color-bg: var(--color-blaze);
+    --color-surface: var(--color-cream);
+    --color-surface-2: var(--color-cream);
+    --color-line: color-mix(in oklab, var(--color-navy) 45%, var(--color-blaze));
+    --color-line-strong: var(--color-navy);
+    --color-text: var(--color-navy);
+    --color-muted: var(--color-navy);
+    --color-accent: var(--color-navy);
+    --color-accent-soft: color-mix(in oklab, var(--color-navy) 12%, var(--color-blaze));
+    --color-graphic: var(--color-navy);
+    --color-warn: var(--color-navy);
+    --color-danger: var(--color-navy);
+    --color-focus: var(--color-navy);
   }
 
   html {
-    color-scheme: dark;
-    background: var(--color-bg);
+    background: var(--color-cream);
     /* Keep the scrollbar space when modals/drawer lock body scroll, so the page does not shift. */
     scrollbar-gutter: stable;
   }
   body {
     background: var(--color-bg);
     color: var(--color-text);
-    font-family: var(--font-display);
+    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
   }
   @media (prefers-reduced-motion: no-preference) {
-    html {
+    html:not(.lenis) {
       scroll-behavior: smooth;
     }
   }
   ::selection {
-    background: var(--color-accent-soft);
+    background: var(--color-navy);
+    color: var(--color-cream);
   }
   :focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--color-focus);
     outline-offset: 2px;
   }
 
@@ -116,6 +224,76 @@
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
+    }
+  }
+
+  /* Lenis smooth scroll (from lenis/dist/lenis.css). */
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-stopped {
+    overflow: clip;
+  }
+  .lenis [data-lenis-prevent] {
+    overscroll-behavior: contain;
+  }
+  .lenis.lenis-smooth iframe {
+    pointer-events: none;
+  }
+}
+
+/* ---- Scroll motion hooks (set by components/motion/*; never set with reduced motion) ---- */
+@layer components {
+  /* Stacking blocks: the outgoing poster sinks and darkens a little while the next one rises over it. */
+  .poster-inner::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: var(--color-navy);
+    opacity: calc(var(--exit, 0) * 0.28);
+  }
+  /* Reveal once: hidden only after JS marked it "off", shown when "on". */
+  [data-reveal="off"] {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  [data-reveal="on"] {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 500ms ease-out,
+      transform 500ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  /* Mask reveal: the line slides up out of its own box. */
+  [data-mask="off"] > * {
+    transform: translateY(105%);
+  }
+  [data-mask="on"] > * {
+    transform: none;
+    transition: transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition-delay: var(--mask-delay, 0ms);
+  }
+  /* GitHub cells pop in as a wave from the oldest to the newest week. */
+  [data-wave="off"] .wave-cell {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  [data-wave="on"] .wave-cell {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: wave-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: var(--wave-delay, 0ms);
+  }
+  @keyframes wave-in {
+    from {
+      opacity: 0;
+      transform: scale(0.2);
+    }
+    to {
+      opacity: 1;
+      transform: none;
     }
   }
 }

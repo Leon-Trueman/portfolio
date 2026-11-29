@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLang } from "../LangProvider";
 import { btn } from "./styles";
 
-export default function CopyButton({ text, label }) {
+export default function CopyButton({ text, label, className = btn.small }) {
   const { t } = useLang();
   const [state, setState] = useState(null);
   const timer = useRef(null);
@@ -21,7 +21,7 @@ export default function CopyButton({ text, label }) {
   }
 
   return (
-    <button type="button" className={btn.small} onClick={copy}>
+    <button type="button" className={className} onClick={copy}>
       <span aria-live="polite">{state === "ok" ? t.contact.copied : state === "fail" ? t.contact.copyFail : t.contact.copy}</span>
       <span className="sr-only">: {label || text}</span>
     </button>

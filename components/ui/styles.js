@@ -1,17 +1,15 @@
-// Shared Tailwind class strings (tokens only). Keep transitions ≤ 250ms.
+// Shared Tailwind class strings (semantic tokens only, sharp corners). Keep transitions ≤ 250ms.
+// Never place these directly on an orange poster: wrap them in a .theme-cream / .theme-navy panel.
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-md font-medium no-underline transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0";
+  "inline-flex items-center justify-center gap-2 font-semibold no-underline transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0";
 
 export const btn = {
-  primary: `${base} h-11 px-5 text-sm bg-accent text-bg hover:bg-text`,
-  secondary: `${base} h-11 px-5 text-sm border border-line-strong text-text hover:border-text`,
-  small: `${base} h-8 px-3 text-xs font-mono border border-line-strong text-text hover:border-accent hover:text-accent`,
-  icon: "grid size-10 shrink-0 cursor-pointer place-items-center rounded-md border border-line-strong text-text transition-colors duration-150 hover:border-text [&_svg]:size-[18px]",
+  primary: `${base} h-11 cursor-pointer px-5 text-sm border-2 border-text bg-text text-bg hover:border-accent hover:bg-accent`,
+  secondary: `${base} h-11 cursor-pointer px-5 text-sm border-2 border-text text-text hover:bg-text hover:text-bg`,
+  small: `${base} h-8 cursor-pointer px-3 text-xs font-mono font-medium border border-text text-text hover:bg-text hover:text-bg`,
+  icon: "grid size-10 shrink-0 cursor-pointer place-items-center border-2 border-text text-text transition-colors duration-150 hover:bg-text hover:text-bg [&_svg]:size-[18px]",
 };
 
-export const chip = "inline-flex items-center rounded-sm border border-line-strong px-2 py-0.5 font-mono text-xs text-muted";
+export const chip = "inline-flex items-center border border-line-strong px-2 py-0.5 font-mono text-xs text-text";
 
 export const monoLabel = "font-mono text-xs uppercase tracking-wider text-muted";
-
-export const field =
-  "w-full rounded-md border border-line-strong bg-surface px-3.5 py-2.5 text-base text-text placeholder:text-muted/70 focus:border-accent focus:outline-none";

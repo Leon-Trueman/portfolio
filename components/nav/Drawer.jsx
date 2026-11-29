@@ -7,6 +7,7 @@ import StatusPanel from "./StatusPanel";
 import useActiveChapter from "./useActiveChapter";
 import { CloseIcon, DownloadIcon } from "../Icons";
 import { btn, monoLabel } from "../ui/styles";
+import { lockScroll, unlockScroll, scrollToElement } from "@/lib/scroll";
 
 const FOCUSABLE = 'a[href], button:not([disabled]), select, input, textarea, [tabindex]:not([tabindex="-1"])';
 
@@ -25,9 +26,7 @@ export default function Drawer({ id, open, onClose, triggerRef }) {
     if (!open) return;
     setOpened(true);
     restoreFocus.current = true;
-    const { body } = document;
-    const prevOverflow = body.style.overflow;
-    body.style.overflow = "hidden";
+    lockScroll();
     closeRef.current?.focus();
 
     function onKey(e) {
@@ -55,7 +54,7 @@ export default function Drawer({ id, open, onClose, triggerRef }) {
     document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("keydown", onKey);
-      body.style.overflow = prevOverflow;
+      unlockScroll();
       if (restoreFocus.current) triggerRef.current?.focus({ preventScroll: true });
     };
   }, [open, onClose, triggerRef]);
@@ -67,8 +66,7 @@ export default function Drawer({ id, open, onClose, triggerRef }) {
     requestAnimationFrame(() => {
       const target = document.getElementById(chapterId);
       if (!target) return;
-      const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      target.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
+      scrollToElement(target);
       target.focus({ preventScroll: true });
       history.replaceState(null, "", `#${chapterId}`);
     });
@@ -79,7 +77,7 @@ export default function Drawer({ id, open, onClose, triggerRef }) {
       <div
         aria-hidden="true"
         onClick={onClose}
-        className={`absolute inset-0 bg-bg/80 transition-opacity duration-200 ${open ? "opacity-100" : "opacity-0"}`}
+        className={`absolute inset-0 bg-navy/70 transition-opacity duration-200 ${open ? "opacity-100" : "opacity-0"}`}
       />
       {/* Visibility flips instantly on open (so focus() works) and only after the 200ms slide on close. */}
       <div
@@ -88,7 +86,8 @@ export default function Drawer({ id, open, onClose, triggerRef }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby={`${id}-title`}
-        className={`absolute inset-y-0 right-0 flex w-full max-w-sm flex-col overflow-y-auto border-l border-line bg-bg px-safe py-4 sm:px-6 ${
+        data-lenis-prevent=""
+        className={`theme-cream absolute inset-y-0 right-0 flex w-full max-w-sm flex-col overflow-y-auto border-l-2 border-line-strong bg-bg px-safe py-4 text-text sm:px-6 ${
           open
             ? "visible translate-x-0 [transition:transform_200ms_ease-out,visibility_0s]"
             : "invisible translate-x-full [transition:transform_200ms_ease-out,visibility_0s_200ms]"
@@ -102,7 +101,7 @@ export default function Drawer({ id, open, onClose, triggerRef }) {
         </div>
 
         <nav aria-labelledby={`${id}-title`} className="mt-6">
-          <ul className="border-t border-line">
+          <ul className="border-t-2 border-line-strong">
             {t.chapters.map((c) => {
               const isActive = active === c.id;
               return (
@@ -111,12 +110,12 @@ export default function Drawer({ id, open, onClose, triggerRef }) {
                     href={`#${c.id}`}
                     onClick={(e) => go(e, c.id)}
                     aria-current={isActive ? "location" : undefined}
-                    className={`flex items-center justify-between py-4 font-mono text-lg tracking-wide no-underline transition-colors duration-150 ${
+                    className={`flex items-center justify-between py-3.5 font-mono text-lg font-medium tracking-wide no-underline transition-colors duration-150 ${
                       isActive ? "text-accent" : "text-text hover:text-accent"
                     }`}
                   >
                     {t.drawer.items[c.id]}
-                    {isActive && <span aria-hidden="true" className="size-2 rounded-full bg-accent" />}
+                    {isActive && <span aria-hidden="true" className="size-2.5 bg-graphic" />}
                   </a>
                 </li>
               );

@@ -7,14 +7,14 @@ export default function LangSelect({ className = "" }) {
   const { lang, setLang, t } = useLang();
   return (
     <label
-      className={`relative inline-flex h-10 items-center gap-2 rounded-md border border-line-strong px-3 text-sm text-text focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent [&_svg]:size-4 ${className}`}
+      className={`relative inline-flex h-11 items-center gap-2 border-2 border-text px-3 text-sm text-text focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus [&_svg]:size-4 ${className}`}
     >
       <TranslateIcon />
       <span className="sr-only">{t.nav.language}</span>
       <select
         value={lang}
         onChange={(e) => setLang(e.target.value)}
-        className="cursor-pointer appearance-none bg-transparent pr-5 font-medium focus:outline-none [&_option]:bg-surface"
+        className="cursor-pointer appearance-none bg-transparent pr-5 font-medium focus:outline-none [&_option]:bg-bg"
       >
         {languages.map((l) => (
           <option key={l.code} value={l.code}>{l.label}</option>

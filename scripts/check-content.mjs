@@ -161,6 +161,21 @@ thesis.facts?.forEach((x) => (isEmpty(x.formula) || !bothLangs(x.label)) && fail
   if (!thesis.architecture?.flow?.length) fail("thesis.architecture.flow is empty");
 }
 
+// 6c. Hero photo (optional): the file must exist in public/ and the alt text must be bilingual.
+if (site.heroPhoto != null) {
+  const hp = site.heroPhoto;
+  if (typeof hp.src !== "string" || !hp.src.startsWith("/")) fail("site.heroPhoto.src must be a path in public/, e.g. /photos/leon-hero.png");
+  else {
+    try {
+      statSync(join(root, "public", hp.src));
+    } catch {
+      fail(`site.heroPhoto.src: public${hp.src} does not exist`);
+    }
+  }
+  if (!bothLangs(hp.alt)) fail("site.heroPhoto.alt must have en and id");
+  if (!Number.isInteger(hp.width) || !Number.isInteger(hp.height)) fail("site.heroPhoto: width and height (px) are required");
+}
+
 // 7. The word "Duitku" must not appear anywhere in data/.
 function filesIn(dir) {
   return readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? filesIn(join(dir, f)) : [join(dir, f)]));

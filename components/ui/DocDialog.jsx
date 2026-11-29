@@ -16,9 +16,10 @@ export default function DocDialog({ dialogRef, titleId, eyebrow, title, titleLan
         onClose();
       }}
       onClick={(e) => e.target === dialogRef.current && onClose()}
-      className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none flex-col overflow-hidden border-0 bg-bg p-0 text-text backdrop:bg-bg/85 open:flex sm:m-auto sm:h-[min(90dvh,1000px)] sm:w-[min(900px,calc(100vw-2rem))] sm:rounded-lg sm:border sm:border-line-strong"
+      data-lenis-prevent=""
+      className="theme-cream fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none flex-col overflow-hidden border-0 bg-bg p-0 text-text backdrop:bg-navy/80 open:flex sm:m-auto sm:h-[min(90dvh,1000px)] sm:w-[min(900px,calc(100vw-2rem))] sm:border-2 sm:border-line-strong"
     >
-      <header className="flex items-start justify-between gap-4 border-b border-line px-5 py-4 sm:px-6">
+      <header className="flex items-start justify-between gap-4 border-b-2 border-line-strong px-5 py-4 sm:px-6">
         <div className="min-w-0">
           <p className={monoLabel}>{eyebrow}</p>
           <h2 id={titleId} lang={titleLang} className="mt-1 text-xl font-bold text-balance sm:text-2xl">

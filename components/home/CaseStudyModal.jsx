@@ -49,7 +49,7 @@ export default function CaseStudyModal({ project }) {
             <ul className="mt-2 space-y-1.5">
               {tr(project.myPart, lang).map((x) => (
                 <li key={x} className="flex gap-3">
-                  <span aria-hidden="true" className="mt-2.5 size-1.5 shrink-0 rounded-full bg-accent" />
+                  <span aria-hidden="true" className="mt-2.5 size-1.5 shrink-0 bg-graphic" />
                   <span>{x}</span>
                 </li>
               ))}

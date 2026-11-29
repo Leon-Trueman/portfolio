@@ -1,11 +1,12 @@
-// Small status light. `tone`: accent (up) | warn | danger (down) | muted (unknown).
+// Small square status light (always paired with a text label). `tone`: graphic (orange, up) | accent | warn | danger | muted.
 const tones = {
-  accent: "bg-accent shadow-[0_0_0_4px_var(--color-accent-soft)]",
+  graphic: "bg-graphic",
+  accent: "bg-accent",
   warn: "bg-warn",
   danger: "bg-danger",
   muted: "bg-muted",
 };
 
-export default function StatusDot({ tone = "accent", className = "" }) {
-  return <span aria-hidden="true" className={`inline-block size-2 shrink-0 rounded-full ${tones[tone]} ${className}`} />;
+export default function StatusDot({ tone = "graphic", className = "" }) {
+  return <span aria-hidden="true" className={`inline-block size-2 shrink-0 ${tones[tone] || tones.graphic} ${className}`} />;
 }

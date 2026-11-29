@@ -1,21 +1,26 @@
-import { Space_Grotesk, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import TopBar from "@/components/nav/TopBar";
 import Footer from "@/components/Footer";
 import GridOverlay from "@/components/layout/GridOverlay";
+import SmoothScroll from "@/components/motion/SmoothScroll";
 import { site, copy } from "@/data";
 import { LangProvider } from "@/components/LangProvider";
 
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
+// Self-hosted variable fonts (SIL OFL, licenses in app/fonts/). Latin subset only (EN/ID).
+const archivo = localFont({
+  src: "./fonts/archivo-latin-variable.woff2",
+  weight: "100 900",
+  style: "normal",
   display: "swap",
-  variable: "--font-space-grotesk",
+  variable: "--font-archivo",
+  declarations: [{ prop: "font-stretch", value: "62% 125%" }],
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
+const jetbrainsMono = localFont({
+  src: "./fonts/jetbrains-mono-latin-variable.woff2",
+  weight: "100 800",
+  style: "normal",
   display: "swap",
   variable: "--font-jetbrains-mono",
 });
@@ -34,21 +39,22 @@ export const metadata = {
 export const viewport = {
   width: "device-width",
   initialScale: 1,
-  // Same value as --color-bg in app/globals.css (metadata cannot read CSS variables).
-  themeColor: "#0B0D10",
+  // Same value as --color-navy in app/globals.css (metadata cannot read CSS variables).
+  themeColor: "#0B2639",
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${spaceGrotesk.variable} ${jetbrainsMono.variable}`}>
+    <html lang="en" className={`${archivo.variable} ${jetbrainsMono.variable}`}>
       <body>
         <LangProvider>
           <TopBar />
-          <main id="main" tabIndex={-1} className="focus:outline-none">
+          <main id="main" tabIndex={-1} className="relative focus:outline-none">
             {children}
           </main>
           <Footer />
         </LangProvider>
+        <SmoothScroll />
         <GridOverlay />
       </body>
     </html>

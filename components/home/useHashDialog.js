@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { lockScroll, unlockScroll, scrollToSlot, scrollToY } from "@/lib/scroll";
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -34,7 +35,7 @@ export function useHashDialog({ hash, slotId }) {
     // Deep link on first load: open, place the slot behind the dialog, close later with replaceState.
     if (location.hash === hash) {
       ownEntry.current = false;
-      document.getElementById(slotId)?.scrollIntoView({ block: "start", behavior: "instant" });
+      scrollToSlot(slotId, { smooth: false });
       setOpen(true);
     }
     function onHistory() {
@@ -58,9 +59,9 @@ export function useHashDialog({ hash, slotId }) {
     const d = dialogRef.current;
     if (!d || !open) return;
     const savedY = window.scrollY;
+    const fromDeepLink = !ownEntry.current;
     if (!d.open) d.showModal();
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    lockScroll();
 
     function onKey(e) {
       if (e.key !== "Tab") return;
@@ -83,10 +84,12 @@ export function useHashDialog({ hash, slotId }) {
     return () => {
       d.removeEventListener("keydown", onKey);
       if (d.open) d.close();
-      document.body.style.overflow = prevOverflow;
+      unlockScroll();
       triggerRef.current?.focus({ preventScroll: true });
       // The native focus restore on close can nudge the page; put it back exactly where it was.
-      window.scrollTo({ top: savedY, behavior: "instant" });
+      // After a deep link the slot may have moved into its pinned panel since opening: go to the slot.
+      if (fromDeepLink) scrollToSlot(slotId, { smooth: false });
+      else scrollToY(savedY, { smooth: false });
     };
   }, [open]);
 

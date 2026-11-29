@@ -20,20 +20,20 @@ export default function TopBar() {
     <>
       <a
         href="#main"
-        className="sr-only z-50 rounded-md bg-accent px-4 py-2 text-bg focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+        className="theme-cream sr-only z-50 border-2 border-line-strong bg-bg px-4 py-2 font-semibold text-text focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
       >
         {t.meta.skip}
       </a>
-      <header className="sticky top-0 z-30 border-b border-line bg-bg">
-        <Container className="flex h-16 items-center gap-4">
+      <header data-topbar className="theme-navy sticky top-0 z-30 border-b border-line bg-bg text-text">
+        <Container className="flex h-16 items-center gap-3 sm:gap-4">
           <a href="/#intro" className="mr-auto flex min-w-0 items-center gap-3 no-underline">
-            <span className="truncate font-bold tracking-tight">{site.shortName}</span>
+            <span className="font-poster truncate text-base leading-none sm:text-xl">{site.shortName}</span>
             <span className="flex items-center gap-2" title={tr(site.availability.label, lang)}>
-              <StatusDot tone="accent" />
+              <StatusDot tone="graphic" />
               <span className="sr-only">{tr(site.availability.label, lang)}</span>
             </span>
           </a>
-          <div role="group" aria-label={t.nav.language} className="inline-flex h-10 items-center rounded-md border border-line-strong p-0.5">
+          <div role="group" aria-label={t.nav.language} className="inline-flex h-10 items-center border border-line-strong p-0.5">
             {languages.map((l) => (
               <button
                 key={l.code}
@@ -42,8 +42,8 @@ export default function TopBar() {
                 title={l.label}
                 aria-pressed={lang === l.code}
                 onClick={() => setLang(l.code)}
-                className={`h-full cursor-pointer rounded-sm px-2.5 font-mono text-xs transition-colors duration-150 ${
-                  lang === l.code ? "bg-accent text-bg" : "text-muted hover:text-text"
+                className={`h-full cursor-pointer px-2.5 font-mono text-xs transition-colors duration-150 ${
+                  lang === l.code ? "bg-text text-bg" : "text-muted hover:text-text"
                 }`}
               >
                 {t.nav.langCodes[l.code]}
@@ -57,7 +57,7 @@ export default function TopBar() {
             aria-expanded={open}
             aria-controls={DRAWER_ID}
             aria-label={t.drawer.open}
-            className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-md border border-line-strong px-3 font-mono text-sm uppercase tracking-wider text-text transition-colors duration-150 hover:border-accent hover:text-accent [&_svg]:size-[18px]"
+            className="inline-flex h-10 cursor-pointer items-center gap-2 border-2 border-text px-3 font-mono text-sm uppercase tracking-wider text-text transition-colors duration-150 hover:bg-text hover:text-bg [&_svg]:size-[18px]"
           >
             <span aria-hidden="true">{t.drawer.menu}</span>
             <MenuIcon />

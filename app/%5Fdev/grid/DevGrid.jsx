@@ -3,27 +3,39 @@
 // developer, not user-facing copy; sample text comes from the language data.
 import Container from "@/components/layout/Container";
 import Grid from "@/components/layout/Grid";
-import Chapter from "@/components/layout/Chapter";
+import Poster from "@/components/layout/Poster";
+import GitHubTelemetry from "@/components/stack/GitHubTelemetry";
 import { useLang } from "@/components/LangProvider";
 
 // Literal class strings so Tailwind can detect them.
 const swatches = [
-  ["bg", "bg-bg"],
-  ["surface", "bg-surface"],
-  ["surface-2", "bg-surface-2"],
-  ["line", "bg-line"],
-  ["line-strong", "bg-line-strong"],
-  ["text", "bg-text"],
-  ["muted", "bg-muted"],
-  ["accent", "bg-accent"],
-  ["accent-soft", "bg-accent-soft"],
-  ["warn", "bg-warn"],
-  ["danger", "bg-danger"],
+  ["navy", "bg-navy"],
+  ["blaze", "bg-blaze"],
+  ["glacier", "bg-glacier"],
+  ["cream", "bg-cream"],
+  ["ember", "bg-ember"],
 ];
+const themes = ["cream", "navy", "glacier", "orange"];
+
+// Dev-only MOCK contribution data (deterministic), to check the telemetry layout and wave without a token.
+// Never used on the real page: there, missing data shows the fallback card.
+function mockGitHub() {
+  const start = Date.UTC(2025, 10, 30);
+  const weeks = Array.from({ length: 53 }, (_, w) =>
+    Array.from({ length: 7 }, (_, d) => {
+      const i = w * 7 + d;
+      const count = (i * 37) % 11 < 5 ? 0 : (i * 13) % 9;
+      return { date: new Date(start + i * 864e5).toISOString().slice(0, 10), count, weekday: d };
+    }),
+  );
+  const days = weeks.flat();
+  return { total: days.reduce((a, d) => a + d.count, 0), longestStreak: 9, currentStreak: 3, mostActiveWeekday: 2, weekdayTotals: [1, 2, 3, 4, 5, 6, 7], maxDay: { date: days[100].date, count: 8 }, weeks };
+}
 
 const typeScale = [
-  ["6xl", "text-6xl font-bold"],
-  ["5xl", "text-5xl font-bold"],
+  ["poster-xl", "font-poster text-poster-xl"],
+  ["poster-lg", "font-poster text-poster-lg"],
+  ["poster-md", "font-poster text-poster-md"],
   ["4xl", "text-4xl font-bold"],
   ["3xl", "text-3xl font-bold"],
   ["2xl", "text-2xl font-medium"],
@@ -63,7 +75,7 @@ export default function DevGrid() {
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
           {swatches.map(([name, cls]) => (
             <div key={name} className="space-y-2">
-              <div className={`h-16 rounded-md border border-line-strong ${cls}`} />
+              <div className={`h-16 border border-navy ${cls}`} />
               <Label>--color-{name}</Label>
             </div>
           ))}
@@ -81,12 +93,17 @@ export default function DevGrid() {
         <p className="font-mono text-2xl text-accent">{Object.values(t.drawer.items).join(" · ")}</p>
       </Container>
 
-      <div className="space-y-24">
-        {t.chapters.map((c) => (
-          <Chapter key={c.id} id={c.id} number={c.number} title={c.title}>
-            <div className="h-24 rounded-md border border-dashed border-line" />
-          </Chapter>
+      <div>
+        {themes.map((th, i) => (
+          <Poster key={th} id={`dev-${th}`} number={String(i + 1).padStart(2, "0")} title={th} theme={th} specs={[{ label: "theme", value: th }]}>
+            <p className="mt-4 text-muted">{t.intro}</p>
+          </Poster>
         ))}
+        <Poster id="dev-github" number="05" title="mock" theme="navy">
+          <div className="mt-10">
+            <GitHubTelemetry data={mockGitHub()} />
+          </div>
+        </Poster>
       </div>
     </div>
   );

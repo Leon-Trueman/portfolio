@@ -1,19 +1,23 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { ScrollTrigger, gsap, MOTION_OK } from "../motion/gsap";
 import { site } from "@/data";
 import { format, formatDay } from "@/lib/i18n";
 import { useLang } from "../LangProvider";
 import { ExternalIcon } from "../Icons";
 import { btn, monoLabel } from "../ui/styles";
 
-// 5 levels from --color-line to --color-accent (tokens only, no hex).
+// 5 levels from --color-line to --color-graphic (Blaze Orange on the navy poster; tokens only, no hex).
 const LEVELS = [
   "var(--color-line)",
-  "color-mix(in oklab, var(--color-accent) 30%, var(--color-line))",
-  "color-mix(in oklab, var(--color-accent) 55%, var(--color-line))",
-  "color-mix(in oklab, var(--color-accent) 80%, var(--color-line))",
-  "var(--color-accent)",
+  "color-mix(in oklab, var(--color-graphic) 32%, var(--color-line))",
+  "color-mix(in oklab, var(--color-graphic) 56%, var(--color-line))",
+  "color-mix(in oklab, var(--color-graphic) 80%, var(--color-line))",
+  "var(--color-graphic)",
 ];
+// Wave: each week (column) starts a little after the previous one.
+const WAVE_STEP_MS = 14;
+const waveDelay = (x) => ({ "--wave-delay": `${x * WAVE_STEP_MS}ms` });
 // Darker side faces for the isometric blocks.
 const shade = (color, pct) => `color-mix(in oklab, ${color} ${pct}%, var(--color-bg))`;
 
@@ -44,8 +48,8 @@ function Grid2D({ weeks, level, cellLabel }) {
             y={d.weekday * STEP}
             width={CELL}
             height={CELL}
-            rx={2}
-            style={{ fill: LEVELS[level(d.count)] }}
+            className="wave-cell"
+            style={{ fill: LEVELS[level(d.count)], ...waveDelay(x) }}
           >
             <title>{cellLabel(d)}</title>
           </rect>
@@ -85,7 +89,7 @@ function Iso3D({ weeks, level, cap, cellLabel }) {
         const left = `${sx - W / 2},${sy + H / 2 - e} ${sx},${sy + H - e} ${sx},${sy + H} ${sx - W / 2},${sy + H / 2}`;
         const right = `${sx},${sy + H - e} ${sx + W / 2},${sy + H / 2 - e} ${sx + W / 2},${sy + H / 2} ${sx},${sy + H}`;
         return (
-          <g key={d.date}>
+          <g key={d.date} className="wave-cell" style={waveDelay(d.x)}>
             <title>{cellLabel(d)}</title>
             {e > 0 && <polygon points={left} style={{ fill: shade(color, 70) }} />}
             {e > 0 && <polygon points={right} style={{ fill: shade(color, 45) }} />}
@@ -102,8 +106,36 @@ export default function GitHubTelemetry({ data }) {
   const g = t.github;
   const [view, setView] = useState("2d");
   const scrollRef = useRef(null);
+  const waveRef = useRef(null);
   const weeks = data?.weeks || [];
   const { cap, level } = useLevels(weeks);
+
+  // The cells pop in as a wave the first time the chart scrolls into view (never with reduced motion),
+  // then stay still: toggling 2D/3D later only uses the short fade.
+  useEffect(() => {
+    const el = waveRef.current;
+    if (!el) return;
+    const mm = gsap.matchMedia();
+    mm.add(MOTION_OK, () => {
+      let timer;
+      el.dataset.wave = "off";
+      const st = ScrollTrigger.create({
+        trigger: el,
+        start: "top 85%",
+        once: true,
+        onEnter: () => {
+          el.dataset.wave = "on";
+          timer = setTimeout(() => (el.dataset.wave = "done"), weeks.length * WAVE_STEP_MS + 400);
+        },
+      });
+      return () => {
+        st.kill();
+        clearTimeout(timer);
+        delete el.dataset.wave;
+      };
+    });
+    return () => mm.revert();
+  }, [weeks.length]);
 
   // Start scrolled to the latest weeks on narrow screens.
   useEffect(() => {
@@ -120,8 +152,9 @@ export default function GitHubTelemetry({ data }) {
 
   if (!data) {
     return (
-      <section aria-labelledby="github-title" className="rounded-lg border border-line bg-surface p-5">
+      <section aria-labelledby="github-title" className="border-2 border-line-strong bg-surface p-5 md:p-8">
         <h3 id="github-title" className="text-2xl font-bold">{g.title}</h3>
+        <p className="mt-1 font-mono text-sm text-muted">@{site.githubUsername}</p>
         <p className="mt-2 text-sm text-muted">{g.fallback}</p>
         <div className="mt-5">{profile}</div>
       </section>
@@ -153,18 +186,18 @@ export default function GitHubTelemetry({ data }) {
         {profile}
       </div>
 
-      <dl className="mt-6 grid grid-cols-2 divide-line rounded-lg border border-line bg-surface lg:grid-cols-4 lg:divide-x">
+      <dl className="mt-6 grid grid-cols-2 divide-line border-2 border-line-strong bg-surface lg:grid-cols-4 lg:divide-x">
         {stats.map((s) => (
           <div key={s.label} className="border-line p-4 [&:nth-child(-n+2)]:border-b lg:[&:nth-child(-n+2)]:border-b-0">
             <dt className={monoLabel}>{s.label}</dt>
-            <dd className="mt-2 font-mono text-2xl text-text tabular-nums">{s.value}</dd>
+            <dd className="mt-2 font-mono text-3xl font-medium text-text tabular-nums">{s.value}</dd>
           </div>
         ))}
       </dl>
 
-      <div className="mt-6 rounded-lg border border-line bg-surface">
+      <div className="mt-6 border-2 border-line-strong bg-surface">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
-          <div role="group" aria-label={g.toggleLabel} className="inline-flex rounded-md border border-line-strong p-0.5">
+          <div role="group" aria-label={g.toggleLabel} className="inline-flex border border-line-strong p-0.5">
             {[
               ["2d", g.view2d],
               ["3d", g.view3d],
@@ -174,8 +207,8 @@ export default function GitHubTelemetry({ data }) {
                 type="button"
                 aria-pressed={view === key}
                 onClick={() => setView(key)}
-                className={`cursor-pointer rounded-sm px-3 py-1 font-mono text-xs transition-colors duration-150 ${
-                  view === key ? "bg-accent text-bg" : "text-muted hover:text-text"
+                className={`cursor-pointer px-3 py-1 font-mono text-xs transition-colors duration-150 ${
+                  view === key ? "bg-text text-bg" : "text-muted hover:text-text"
                 }`}
               >
                 {label}
@@ -185,18 +218,20 @@ export default function GitHubTelemetry({ data }) {
           <div aria-hidden="true" className="flex items-center gap-1.5 font-mono text-xs text-muted">
             {g.less}
             {LEVELS.map((c) => (
-              <span key={c} className="size-2.5 rounded-xs" style={{ background: c }} />
+              <span key={c} className="size-2.5" style={{ background: c }} />
             ))}
             {g.more}
           </div>
         </div>
-        <div ref={scrollRef} className="overflow-x-auto p-4">
+        <div ref={scrollRef} className="overflow-x-auto p-4" data-lenis-prevent-horizontal="">
+          <div ref={waveRef}>
           <div key={view} role="img" aria-label={summary} className="animate-fade-in">
             {view === "2d" ? (
               <Grid2D weeks={weeks} level={level} cellLabel={cellLabel} />
             ) : (
               <Iso3D weeks={weeks} level={level} cap={cap} cellLabel={cellLabel} />
             )}
+          </div>
           </div>
         </div>
         <p className="border-t border-line px-4 py-3 font-mono text-xs text-muted">

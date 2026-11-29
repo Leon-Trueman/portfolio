@@ -25,7 +25,7 @@ export default function SnapSequence({ lifelines, flow, idPrefix = "snap", title
 
   return (
     <div>
-      <div className="overflow-x-auto rounded-lg border border-line bg-surface p-3">
+      <div className="overflow-x-auto border border-line bg-surface p-3">
         <svg
           viewBox={`0 0 ${W} ${H}`}
           role="img"
@@ -40,7 +40,7 @@ export default function SnapSequence({ lifelines, flow, idPrefix = "snap", title
           {lifelines.map((l) => (
             <g key={l.id}>
               <line x1={xs[l.id]} x2={xs[l.id]} y1={52} y2={H - 8} strokeDasharray="4 5" className="stroke-line-strong" />
-              <rect x={xs[l.id] - boxW / 2} y={12} width={boxW} height={40} rx={6} className="fill-surface-2 stroke-line-strong" />
+              <rect x={xs[l.id] - boxW / 2} y={12} width={boxW} height={40} className="fill-surface-2 stroke-line-strong" />
               <text x={xs[l.id]} y={37} textAnchor="middle" fontSize={13} className="fill-text">
                 {tr(l.label, lang)}
               </text>
