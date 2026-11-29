@@ -202,11 +202,8 @@
     -moz-osx-font-smoothing: grayscale;
     overflow-x: clip;
   }
-  @media (prefers-reduced-motion: no-preference) {
-    html:not(.lenis) {
-      scroll-behavior: smooth;
-    }
-  }
+  /* No CSS smooth scrolling: Lenis smooths wheel/programmatic scrolls (motion OK only), and keyboard
+     focus / anchor jumps stay instant (ScrollTrigger would otherwise copy "smooth" onto <html>). */
   ::selection {
     background: var(--color-navy);
     color: var(--color-cream);

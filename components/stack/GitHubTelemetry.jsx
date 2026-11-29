@@ -152,8 +152,8 @@ export default function GitHubTelemetry({ data }) {
 
   if (!data) {
     return (
-      <section aria-labelledby="github-title" className="border-2 border-line-strong bg-surface p-5 md:p-8">
-        <h3 id="github-title" className="text-2xl font-bold">{g.title}</h3>
+      <section aria-labelledby="github-telemetry-title" className="border-2 border-line-strong bg-surface p-5 md:p-8">
+        <h3 id="github-telemetry-title" className="text-2xl font-bold">{g.title}</h3>
         <p className="mt-1 font-mono text-sm text-muted">@{site.githubUsername}</p>
         <p className="mt-2 text-sm text-muted">{g.fallback}</p>
         <div className="mt-5">{profile}</div>
@@ -177,10 +177,10 @@ export default function GitHubTelemetry({ data }) {
   ];
 
   return (
-    <section aria-labelledby="github-title">
+    <section aria-labelledby="github-telemetry-title">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h3 id="github-title" className="text-2xl font-bold">{g.title}</h3>
+          <h3 id="github-telemetry-title" className="text-2xl font-bold">{g.title}</h3>
           <p className="mt-1 font-mono text-sm text-muted">@{site.githubUsername}</p>
         </div>
         {profile}

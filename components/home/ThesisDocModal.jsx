@@ -58,9 +58,9 @@ export default function ThesisDocModal({ project }) {
           <section aria-labelledby={`${id}-rules`}>
             <h3 id={`${id}-rules`} className={monoLabel}>{td.rules}</h3>
             <p className="mt-2 mb-4 text-sm text-muted">{td.rulesNote}</p>
-            <div className="overflow-x-auto border border-line" role="region" tabIndex={0} aria-labelledby={`${id}-rules`}>
+            <div className="overflow-x-auto border border-line" role="region" tabIndex={0} aria-labelledby={`${id}-rules-caption`}>
               <table className="w-full min-w-[44rem] border-collapse text-sm">
-                <caption className="sr-only">{td.rulesCaption}</caption>
+                <caption id={`${id}-rules-caption`} className="sr-only">{td.rulesCaption}</caption>
                 <thead className="border-b border-line-strong bg-surface">
                   <tr>
                     <th scope="col" className={`${th} w-10`}>{td.colPriority}</th>
@@ -94,9 +94,9 @@ export default function ThesisDocModal({ project }) {
 
           <section aria-labelledby={`${id}-facts`}>
             <h3 id={`${id}-facts`} className={monoLabel}>{td.facts}</h3>
-            <div className="mt-4 overflow-x-auto border border-line" role="region" tabIndex={0} aria-labelledby={`${id}-facts`}>
+            <div className="mt-4 overflow-x-auto border border-line" role="region" tabIndex={0} aria-labelledby={`${id}-facts-caption`}>
               <table className="w-full min-w-[36rem] border-collapse text-sm">
-                <caption className="sr-only">{td.factsCaption}</caption>
+                <caption id={`${id}-facts-caption`} className="sr-only">{td.factsCaption}</caption>
                 <thead className="border-b border-line-strong bg-surface">
                   <tr>
                     <th scope="col" className={th}>{td.colFact}</th>

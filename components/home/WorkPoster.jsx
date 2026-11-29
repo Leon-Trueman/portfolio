@@ -29,7 +29,9 @@ function Chips({ ids, label }) {
   return (
     <ul aria-label={label} className="flex flex-wrap gap-1.5">
       {items.map((x) => (
-        <li key={x} className={chip}>{x}</li>
+        <li key={x} className={chip}>
+          {x}
+        </li>
       ))}
     </ul>
   );
@@ -43,8 +45,14 @@ function ProjectPanel({ p, index, horizontal }) {
   const specs = [
     { label: t.spec.role, value: tr(p.role, lang) },
     { label: t.spec.status, value: t.work.status[p.status] },
-    { label: t.spec.year, value: isThesis ? String(thesis.year) : formatPeriod(p.period, lang, t.work.present) },
-    { label: t.spec.stack, value: format(t.work.modulesCount, { n: p.modules.length }) },
+    {
+      label: t.spec.year,
+      value: isThesis ? String(thesis.year) : formatPeriod(p.period, lang, t.work.present),
+    },
+    {
+      label: t.spec.stack,
+      value: format(t.work.modulesCount, { n: p.modules.length }),
+    },
   ].filter((s) => s.value);
 
   return (
@@ -69,8 +77,15 @@ function ProjectPanel({ p, index, horizontal }) {
             <div className="theme-cream border-2 border-line-strong bg-bg p-5 text-text">
               {isThesis && (
                 <>
-                  <p className={monoLabel}>{format(t.work.thesisMeta, { grade: thesis.grade, year: thesis.year })}</p>
-                  <p lang="id" className="mt-2 font-bold text-balance">{thesis.officialTitle}</p>
+                  <p className={monoLabel}>
+                    {format(t.work.thesisMeta, {
+                      grade: thesis.grade,
+                      year: thesis.year,
+                    })}
+                  </p>
+                  <p lang="id" className="mt-2 font-bold text-balance">
+                    {thesis.officialTitle}
+                  </p>
                 </>
               )}
               <p className={`text-sm ${isThesis ? "mt-2 text-muted" : ""}`}>{tr(p.summary, lang)}</p>
@@ -79,7 +94,13 @@ function ProjectPanel({ p, index, horizontal }) {
               </div>
               <div className="mt-5 flex flex-wrap gap-2.5">
                 {p.liveUrl && (
-                  <a className={btn.primary} href={p.liveUrl} target="_blank" rel="noopener noreferrer" aria-label={format(t.work.liveLabel, { title })}>
+                  <a
+                    className={btn.primary}
+                    href={p.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={format(t.work.liveLabel, { title })}
+                  >
                     <ExternalIcon />
                     {t.work.live}
                   </a>
@@ -87,7 +108,13 @@ function ProjectPanel({ p, index, horizontal }) {
                 {p.caseStudy && <CaseStudyModal project={p} />}
                 {isThesis && <ThesisDocModal project={p} />}
                 {p.repoUrl && (
-                  <a className={btn.secondary} href={p.repoUrl} target="_blank" rel="noopener noreferrer" aria-label={format(t.work.sourceCodeLabel, { title })}>
+                  <a
+                    className={btn.secondary}
+                    href={p.repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={format(t.work.sourceCodeLabel, { title })}
+                  >
                     <ExternalIcon />
                     {t.work.sourceCode}
                   </a>
@@ -128,6 +155,7 @@ function RuleOrder() {
 export default function WorkPoster() {
   const { t } = useLang();
   const chapter = t.chapters.find((c) => c.id === "work");
+  const spacerRef = useRef(null);
   const pinRef = useRef(null);
   const trackRef = useRef(null);
   const barRef = useRef(null);
@@ -169,6 +197,9 @@ export default function WorkPoster() {
             start: "top top",
             end: () => `+=${distance()}`,
             pin: true,
+            // Our own spacer (already the pin's parent): GSAP must not move the pin in the DOM, or an open
+            // <dialog> inside it (deep link #case-…) would drop out of the top layer.
+            pinSpacer: spacerRef.current,
             scrub: true,
             anticipatePin: 1,
             invalidateOnRefresh: true,
@@ -176,7 +207,10 @@ export default function WorkPoster() {
               if (barRef.current) barRef.current.style.transform = `scaleX(${self.progress})`;
               if (countRef.current) {
                 const n = Math.min(total, Math.max(1, Math.round((self.progress * distance()) / pin.clientWidth)));
-                countRef.current.textContent = format(t.work.progress, { n: pad2(n), total: pad2(total) });
+                countRef.current.textContent = format(t.work.progress, {
+                  n: pad2(n),
+                  total: pad2(total),
+                });
               }
             },
           },
@@ -230,10 +264,17 @@ export default function WorkPoster() {
     document.addEventListener("click", onClick);
     window.addEventListener("hashchange", onHash);
     // Deep link on load (#planet-cellular) or a case-study hash: place the right panel.
+    // Stacked mode: jump again after hydration, in case anything above changed height.
+    if (!horizontal && slugs.has(decodeURIComponent(location.hash.slice(1)))) {
+      document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({ block: "start" });
+    }
     if (horizontal) {
       const id = decodeURIComponent(location.hash.slice(1)).replace(/^case-/, "");
       const slug = id === "thesis" ? "planet-cellular" : id;
-      if (slugs.has(slug)) scrollToY(stRef.current.start + panelOf(slug).offsetLeft, { smooth: false });
+      if (slugs.has(slug))
+        scrollToY(stRef.current.start + panelOf(slug).offsetLeft, {
+          smooth: false,
+        });
     }
 
     return () => {
@@ -250,52 +291,61 @@ export default function WorkPoster() {
 
   return (
     <Poster id={chapter.id} theme="orange" bare>
-      <div
-        ref={pinRef}
-        className={horizontal ? "@container relative flex h-svh flex-col overflow-clip pt-[var(--topbar-h)]" : "relative"}
-      >
-        <Container className="pt-6 lg:pt-5">
-          <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 border-t-2 border-line-strong pt-3">
-            <p className={`${boxTheme.orange} bg-bg px-2 py-1 font-mono text-[0.6875rem] leading-tight tracking-wider text-text`}>
-              {chapter.number}
-              <span aria-hidden="true" className="text-muted"> / 06</span>
-            </p>
-            <div className="flex flex-wrap items-start gap-1.5">
-              <SpecLabels specs={specs} theme="orange" />
-              {horizontal && (
-                <p aria-hidden="true" className={`${boxTheme.orange} flex items-center gap-2 bg-bg px-2 py-1 font-mono text-[0.6875rem] leading-tight tracking-wider text-text`}>
-                  <span ref={countRef}>{format(t.work.progress, { n: "01", total: pad2(total) })}</span>
-                  <span className="relative block h-1 w-16 bg-line">
-                    <span ref={barRef} className="absolute inset-0 origin-left bg-graphic" style={{ transform: "scaleX(0)" }} />
-                  </span>
-                </p>
-              )}
-            </div>
-          </header>
-        </Container>
-
+      <div ref={spacerRef}>
         <div
-          ref={trackRef}
-          className={horizontal ? "relative flex min-h-0 flex-1 will-change-transform" : "relative"}
+          ref={pinRef}
+          className={horizontal ? "@container relative flex h-svh w-full flex-col overflow-clip pt-[var(--topbar-h)]" : "relative"}
         >
-          {/* Cover */}
-          <div className={horizontal ? "flex h-full w-[100cqw] shrink-0 items-center" : "pt-8 pb-12 md:pb-16"}>
-            <Container>
-              <h2 id={`${chapter.id}-title`} className="font-poster text-poster-lg break-words">
-                {chapter.title}
-                <span aria-hidden="true" className="ml-[0.15em] inline-block text-cream">→</span>
-              </h2>
-              {horizontal && (
-                <p className={`${boxTheme.orange} mt-8 inline-block bg-bg px-3 py-2 font-mono text-xs uppercase tracking-wider text-text`}>
-                  {t.work.hint}
-                </p>
-              )}
-            </Container>
-          </div>
+          <Container className="pt-6 lg:pt-5">
+            <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 border-t-2 border-line-strong pt-3">
+              <p className={`${boxTheme.orange} bg-bg px-2 py-1 font-mono text-[0.6875rem] leading-tight tracking-wider text-text`}>
+                {chapter.number}
+                <span aria-hidden="true" className="text-muted">
+                  {" "}
+                  / 06
+                </span>
+              </p>
+              <div className="flex flex-wrap items-start gap-1.5">
+                <SpecLabels specs={specs} theme="orange" />
+                {horizontal && (
+                  <p
+                    aria-hidden="true"
+                    className={`${boxTheme.orange} flex items-center gap-2 bg-bg px-2 py-1 font-mono text-[0.6875rem] leading-tight tracking-wider text-text`}
+                  >
+                    <span ref={countRef}>{format(t.work.progress, { n: "01", total: pad2(total) })}</span>
+                    <span className="relative block h-1 w-16 bg-line">
+                      <span ref={barRef} className="absolute inset-0 origin-left bg-graphic" style={{ transform: "scaleX(0)" }} />
+                    </span>
+                  </p>
+                )}
+              </div>
+            </header>
+          </Container>
 
-          {slots.map((p, i) => (
-            <ProjectPanel key={p.slug} p={p} index={i} horizontal={horizontal} />
-          ))}
+          <div ref={trackRef} className={horizontal ? "relative flex min-h-0 flex-1 will-change-transform" : "relative"}>
+            {/* Cover */}
+            <div className={horizontal ? "flex h-full w-[100cqw] shrink-0 items-center" : "pt-8 pb-12 md:pb-16"}>
+              <Container>
+                <h2 id={`${chapter.id}-title`} className="font-poster text-poster-lg break-words">
+                  {chapter.title}
+                  <span aria-hidden="true" className="ml-[0.15em] inline-block text-cream">
+                    →
+                  </span>
+                </h2>
+                {horizontal && (
+                  <p
+                    className={`${boxTheme.orange} mt-8 inline-block bg-bg px-3 py-2 font-mono text-xs uppercase tracking-wider text-text`}
+                  >
+                    {t.work.hint}
+                  </p>
+                )}
+              </Container>
+            </div>
+
+            {slots.map((p, i) => (
+              <ProjectPanel key={p.slug} p={p} index={i} horizontal={horizontal} />
+            ))}
+          </div>
         </div>
       </div>
     </Poster>

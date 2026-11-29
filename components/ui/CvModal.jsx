@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { site } from "@/data";
 import { format } from "@/lib/i18n";
 import { useLang } from "../LangProvider";
@@ -12,6 +12,7 @@ export default function CvModal({ className = btn.secondary }) {
   const { t } = useLang();
   const [open, setOpen] = useState(false);
   const dialogRef = useRef(null);
+  const titleId = `cv-dialog-title-${useId().replace(/:/g, "")}`;
 
   useEffect(() => {
     const d = dialogRef.current;
@@ -33,7 +34,7 @@ export default function CvModal({ className = btn.secondary }) {
       </button>
       <dialog
         ref={dialogRef}
-        aria-labelledby="cv-dialog-title"
+        aria-labelledby={titleId}
         onClose={() => setOpen(false)}
         onClick={(e) => e.target === dialogRef.current && setOpen(false)}
         data-lenis-prevent=""
@@ -42,7 +43,7 @@ export default function CvModal({ className = btn.secondary }) {
         <div className="flex items-center justify-between gap-3 border-b-2 border-line-strong px-4 py-3">
           <div className="min-w-0">
             <p className={monoLabel}>{t.cvModal.title}</p>
-            <h2 id="cv-dialog-title" className="truncate font-medium">{site.name}</h2>
+            <h2 id={titleId} className="truncate font-medium">{site.name}</h2>
           </div>
           <button type="button" className={btn.icon} onClick={() => setOpen(false)} aria-label={t.cvModal.close}>
             <CloseIcon />

@@ -7,7 +7,6 @@ import { ExternalIcon } from "../Icons";
 import { btn, monoLabel } from "../ui/styles";
 
 const LOAD_TIMEOUT_MS = 10000;
-const SMALL = "(max-width: 639px)";
 
 // Click-to-load live preview (CLAUDE.md: iframe rules). Nothing is requested until the user clicks.
 // Phases: idle → checking (frame-check) → loading → ready | error (10 s timeout) | blocked (not embeddable).
@@ -23,17 +22,7 @@ export default function LivePreview({ project, fit = false }) {
 
   const [phase, setPhase] = useState("idle");
   const [viewport, setViewport] = useState("desktop");
-  const [small, setSmall] = useState(false);
   const frameRef = useRef(null);
-
-  // Below 640px: always Mobile, toggle hidden.
-  useEffect(() => {
-    const mq = window.matchMedia(SMALL);
-    const update = () => setSmall(mq.matches);
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, []);
 
   // Loading timeout → error.
   useEffect(() => {
@@ -67,18 +56,19 @@ export default function LivePreview({ project, fit = false }) {
     setPhase(res.embeddable === false ? "blocked" : "loading");
   }
 
-  const mode = small ? "mobile" : viewport;
   const active = phase === "loading" || phase === "ready";
   const statusTone = { idle: "muted", checking: "warn", loading: "warn", ready: "graphic", error: "danger", blocked: "danger" }[phase];
   const statusText = { checking: p.loading, loading: p.loading, error: p.error, blocked: p.blocked }[phase] || "";
 
+  // Below 640px the frame is always the mobile size (pure CSS, so nothing shifts after hydration);
+  // the Desktop/Mobile toggle only exists from 640px up.
   const cap = fit ? "max-h-[calc(100svh-21rem)] min-h-[16rem]" : "";
+  const mobileH = active ? (fit ? "h-[min(700px,calc(100svh-21rem))]" : "h-[700px]") : fit ? "h-[min(440px,calc(100svh-21rem))]" : "h-[440px]";
+  const smallMobile = `max-sm:mx-auto max-sm:aspect-auto max-sm:max-w-[390px] max-sm:border-x max-sm:border-line ${
+    active ? "max-sm:h-[700px]" : "max-sm:h-[440px]"
+  }`;
   const frameSize =
-    mode === "desktop"
-      ? `w-full aspect-[16/10] ${cap}`
-      : `mx-auto w-full max-w-[390px] border-x border-line ${
-          active ? (fit ? "h-[min(700px,calc(100svh-21rem))]" : "h-[700px]") : fit ? "h-[min(440px,calc(100svh-21rem))]" : "h-[440px]"
-        }`;
+    viewport === "desktop" ? `w-full aspect-[16/10] ${cap} ${smallMobile}` : `mx-auto w-full max-w-[390px] border-x border-line ${mobileH}`;
 
   return (
     <div className="theme-navy border-2 border-line-strong bg-bg text-text">
@@ -127,7 +117,7 @@ export default function LivePreview({ project, fit = false }) {
         </span>
       </div>
 
-      <div className={mode === "mobile" ? "py-3" : ""}>
+      <div className={viewport === "mobile" ? "py-3" : "max-sm:py-3"}>
         <div
           ref={frameRef}
           tabIndex={-1}
